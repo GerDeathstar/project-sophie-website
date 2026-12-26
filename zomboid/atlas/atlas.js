@@ -80,11 +80,66 @@ function streetPositions(view){
  }
  return result.sort((a,b)=>b[4]-a[4])
 }
+// Display mod coverage from the same rectangles used to mask vanilla geography.
+function highlightMods(c,a,b){
+ const reserved=[];
+ if(!$('highlight').checked)return reserved;
+ c.save();
+ const gold='#ffcb47',ink='#171827';
+ for(const [index,l] of layers.slice(1).entries()){
+  if(!l.visible)continue;
+  for(const [i,j,r,t] of l.areas){
+   const X=(i-a)*z,Y=(j-b)*z,W=r*z,H=t*z;
+   if(W<95)reserved.push([X+W/2,Y+H/2,W/2+2,H/2+2]);
+   if(X+W<0||Y+H<0||X>w||Y>h)continue;
+   if(z<.35){
+    c.fillStyle='rgba(255,185,12,'+(.18*(1-z/.35))+')';
+    c.fillRect(X,Y,W,H)
+   }
+   c.strokeStyle=ink;c.lineWidth=4;c.strokeRect(X,Y,W,H);
+   c.strokeStyle=gold;c.lineWidth=2;c.strokeRect(X,Y,W,H)
+  }
+  if(!$('town').checked)continue;
+  const town=l.labels.find(t=>t[0]===l.name);
+  if(!town)continue;
+  const x0=(town[1]-a)*z,y0=(town[2]-b)*z;
+  if(x0<0||x0>w||y0<0||y0>h)continue;
+  c.font='bold '+(z<.08?12:14)+'px Arial';
+  const half=Math.ceil(c.measureText(l.name).width/2)+11;
+  const [i,j,r,t]=l.areas[0];
+  const below=index%2===0;
+  let X=x0,Y=y0;
+  if(r*z<half*2+16||t*z<56){
+   X=(i+r/2-a)*z;Y=(j+(below?t:0)-b)*z+(below?22:-22)
+  }
+  X=Math.min(w-half-5,Math.max(half+5,X));Y=Math.min(h-18,Math.max(18,Y));
+  c.strokeStyle=ink;c.fillStyle=gold;c.lineWidth=2;
+  if(Math.abs(Y-y0)>14){
+   c.beginPath();c.moveTo(X,Y);c.lineTo(x0,y0);c.stroke();
+   c.beginPath();c.arc(x0,y0,3.5,0,Math.PI*2);c.fill();c.stroke()
+  }
+  c.fillRect(X-half,Y-12,half*2,24);c.strokeRect(X-half,Y-12,half*2,24);
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;c.fillText(l.name,X,Y+1);
+  reserved.push([X,Y,half+5,16])
+ }
+ c.restore();return reserved
+}
+$('highlight').onchange=update;
+$('showMods').onclick=()=>{
+ $('highlight').checked=$('town').checked=true;
+ for(const el of document.querySelectorAll('#extra input'))if(!el.checked)el.click();
+ const areas=layers.slice(1).flatMap(l=>l.areas);
+ const left=Math.min(...areas.map(t=>t[0])),right=Math.max(...areas.map(t=>t[0]+t[2]));
+ const top=Math.min(...areas.map(t=>t[1])),bottom=Math.max(...areas.map(t=>t[1]+t[3]));
+ closeAll();go((left+right)/2,(top+bottom)/2,Math.min(w*.78/(right-left),h*.52/(bottom-top)))
+};
+
 function paintLabels(c,a,b,full){
- let occupied=[];
+ let occupied=highlightMods(c,a,b);
  for(let t of visibleLabels().sort((i,j)=>rank(i)-rank(j))){
   const [name,i,j,k='town',angle=0]=t;
   if(!showLabel(k))continue;
+  if(k==='town'&&$('highlight').checked&&layers.slice(1).some(l=>l.visible&&l.name===name))continue;
   const X=(i-a)*z,Y=(j-b)*z;
   if(X< -200||X>w+200||Y< -200||Y>h+200)continue;
   if(!full&&((k==='building'&&z<.42)||(k==='place'&&z<.21)||((k==='forest'||k==='water')&&z<.088)))continue;

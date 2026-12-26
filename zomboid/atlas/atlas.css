@@ -112,3 +112,8 @@ header button{gap:4px}
 @media(max-width:385px){header button span{display:none}header button{padding-inline:9px}#where{max-width:116px}h1{font-size:15px}}
 @media(max-width:350px){.brand img{display:none}.brand span{padding:0 6px}#coord{font-size:9px}}
 @media(max-height:360px){.zoom{display:flex;top:66px}}
+
+.modTitle{margin-top:12px}
+.modTitle h3{margin:0}
+#showMods{background:var(--gold);border:1px solid var(--ink)}
+.sample{margin-left:auto;background:#ffe4a3;border:2px solid var(--gold);outline:1px solid var(--ink);width:22px;height:14px}

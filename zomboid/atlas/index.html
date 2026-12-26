@@ -6,9 +6,9 @@
 <meta name="description" content="Explore Knox Country, Big Bear Lake and Tikitown. Find street names, jump to coordinates and share locations with other Project Sophie players.">
 <meta name="theme-color" content="#131421">
 <link rel="icon" href="../../500_0001.png">
-<link rel="stylesheet" href="atlas.css?v=1">
+<link rel="stylesheet" href="atlas.css?v=2">
 <script defer src="world.js?v=6" onerror="document.getElementById('load').textContent='Map data unavailable. Refresh to retry.'"></script>
-<script defer src="atlas.js?v=1"></script>
+<script defer src="atlas.js?v=2"></script>
 </head><body>
 <header>
 <a class="brand" href="../../index.html" aria-label="Back to Project Sophie"><span aria-hidden="true">‹</span><img src="../../assets/sophie_logo_transparent.png" alt=""><b>Project <em>Sophie</em></b></a>
@@ -20,7 +20,9 @@
 <div class="box nav row"><select id="where" aria-label="Jump to location"><option value="">Jump to…</option></select><button id="all">Full map</button></div>
 <div class="box zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="grid" title="Toggle 256-square grid" aria-label="Toggle grid">⊞</button><button id="screen" hidden aria-label="Fullscreen" title="Fullscreen">⛶</button></div><footer><span id="scale"></span><span class="by">Project Zomboid · Map data © The Indie Stone</span><span id="coord"></span></footer>
 <span id="focus" hidden>×</span><div class="box" id="note" role="status" hidden></div>
-<section class="box" id="panel" hidden><div class="row"><h2 class="grow">Map layers</h2><button class="close" aria-label="Close">×</button></div><h3>Go to coordinates</h3><form id="loc" class="row"><input id="xx" type="number" placeholder="X" aria-label="X" required><input id="yy" type="number" placeholder="Y" aria-label="Y" required><button>Go</button></form><label><input type="checkbox" id="base" checked>Vanilla world</label><label><input type="checkbox" id="town" checked>Town names</label><label><input type="checkbox" id="woods" checked>Forest cover</label><label><input type="checkbox" id="nature" checked>Forest &amp; water names</label><label><input type="checkbox" id="poi" checked>Places &amp; buildings</label><label><input type="checkbox" id="cells">Cell grid · 256 squares</label><label><input type="checkbox" id="roads" checked>Street names</label><h3>Map mods</h3><div id="extra"></div><h3>Building key</h3><div class="key" id="key"></div><hr><p>Sophie Atlas · Build 42<br>Project Zomboid © The Indie Stone. Big Bear Lake by Petrovick &amp; PowerUpMvk. Tikitown by Drazion, Seinne, Reaver606 &amp; WOOTIKITIKI. Zoom in for street names in the vanilla world, Big Bear Lake and Tikitown. Use Fit to centre either mod. Colours approximate the game map.</p></section>
+<section class="box" id="panel" hidden><div class="row"><h2 class="grow">Map layers</h2><button class="close" aria-label="Close">×</button></div><h3>Go to coordinates</h3><form id="loc" class="row"><input id="xx" type="number" placeholder="X" aria-label="X" required><input id="yy" type="number" placeholder="Y" aria-label="Y" required><button>Go</button></form><label><input type="checkbox" id="base" checked>Vanilla world</label><label><input type="checkbox" id="town" checked>Town names</label><label><input type="checkbox" id="woods" checked>Forest cover</label><label><input type="checkbox" id="nature" checked>Forest &amp; water names</label><label><input type="checkbox" id="poi" checked>Places &amp; buildings</label><label><input type="checkbox" id="cells">Cell grid · 256 squares</label><label><input type="checkbox" id="roads" checked>Street names</label><div class="row modTitle"><h3 class="grow">Map mods</h3><button id="showMods">Show all mods</button></div>
+<label><input type="checkbox" id="highlight" checked>Highlight modded areas <span class="sample" aria-hidden="true"></span></label>
+<div id="extra"></div><h3>Building key</h3><div class="key" id="key"></div><hr><p>Sophie Atlas · Build 42<br>Project Zomboid © The Indie Stone. Big Bear Lake by Petrovick &amp; PowerUpMvk. Tikitown by Drazion, Seinne, Reaver606 &amp; WOOTIKITIKI. Zoom in for street names in the vanilla world, Big Bear Lake and Tikitown. Use Fit to centre either mod. Colours approximate the game map.</p></section>
 <div id="load" role="status">Loading Knox Country…</div>
 <noscript>Enable JavaScript to view the map.</noscript>
 </main></body></html>
