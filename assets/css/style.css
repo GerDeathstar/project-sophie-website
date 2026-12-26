@@ -420,11 +420,15 @@ nav {
 .bar .btn {
   display:none}
 button {
-  display:flex;
-  min-height:39px;
-  padding:0 13px;
-  font-size:14px}
-
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1;
+}
 nav {
   display:none;
   position:absolute;
