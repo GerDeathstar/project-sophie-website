@@ -8,7 +8,7 @@ matchMedia('(max-width:800px)').addEventListener('change',()=>menu(false));
 const guide=document.querySelector('#pz');
 document.querySelector('[href="#pz"]').onclick=()=>guide.open=true;
 if(location.hash==='#pz')guide.open=true;
-const links=[...nav.querySelectorAll('a')];
+const links=[...nav.querySelectorAll('a[href^="#"]')];
 function active(){
  let index=links.findLastIndex(a=>document.querySelector(a.hash).getBoundingClientRect().top<=100);
  if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)index=location.hash==='#setup'||location.hash==='#pz'?2:3;

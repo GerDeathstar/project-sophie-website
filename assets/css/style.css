@@ -509,3 +509,11 @@ summary {
   html {
   scroll-behavior:smooth}
 }
+
+
+@media(min-width:801px) and (max-width:1000px){
+  nav {gap:13px}
+  nav a {font-size:14px}
+  .bar .btn {padding-inline:13px}
+}
+nav a[href*="atlas"] {color:var(--gold)}
