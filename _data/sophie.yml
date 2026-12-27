@@ -1,0 +1,48 @@
+# Edit this file to update the homepage, game pages and setup links together.
+# Keep Workshop IDs and versions in quotes. Leave preset empty ("") to point to Steam.
+discord: "https://discord.gg/MkfCEcx43b"
+community: "10,000+"
+logo: "sophie_logo_transparent.webp"
+icon: "icon_dumb.png"
+hero: "Sophie_comic.webp"
+games:
+  - slug: zomboid
+    name: Project Zomboid
+    mods: "300+"
+    build: "Build 42"
+    requirements: "Build 42.23 or newer"
+    workshop: "3773856464"
+    legacy: "2992074819"
+    preset: "https://drive.google.com/file/d/1cFs-YA7kMkXu3jxraHQtSMa8VsWseK54/view?usp=sharing"
+    download: "Download presets"
+    art: "Sophie_van.webp"
+    alt: "Sophie resting on a car beside her backpack and baseball bat"
+    summary: "More vehicles, weapons, professions and places to explore. Sophie builds on the original survival experience with presets for singleplayer and multiplayer."
+    intro: "Build a mobile base, get an old wreck running or head out of town with friends. A single bite can still end the run."
+    # Optional. A short notice appears on both the card and the game page.
+    notice: ""
+    memory: "8"
+    max_memory: "12"
+    coop_ram: "32 GB"
+    bisect_discount: "25%"
+    broccoli_trial: "two-day"
+    bisect_offer: "https://bisecthosting.com/ProjectSophie"
+    broccoli_offer: "https://indifferentbroccoli.com/project-zomboid-server-hosting?fpr=projectsophie"
+    steamcmd: "https://developer.valvesoftware.com/wiki/SteamCMD"
+    bisect: "https://help.bisecthosting.com/hc/en-us/articles/41074623206939-How-to-Install-Mods-on-a-Project-Zomboid-Server"
+    broccoli: "https://wiki.indifferentbroccoli.com/ProjectZomboid/ModsAndSettings"
+  - slug: rimworld
+    name: RimWorld
+    mods: "400+"
+    build: "1.7 · Odyssey"
+    requirements: "RimWorld 1.7 with all expansions, including Odyssey"
+    workshop: "3222036691"
+    preset: "https://drive.google.com/file/d/1vS4dvuq6wWP2GLdBQ94AenrO3jGAU9jA/view?usp=sharing"
+    download: "Download RimSort preset"
+    rimsort: "https://github.com/RimSort/RimSort/releases"
+    art: "rimworld_preview.jpg"
+    alt: "RimWorld Odyssey promotional artwork"
+    summary: "Build your next colony around the Vanilla Expanded series, with hand-picked additions, quality-of-life improvements and a ready-to-import RimSort load order."
+    intro: "Try a new storyteller, take on an unfamiliar scenario and see how long your colonists can go without starting a social fight."
+    notice: ""
+    ram: "20+ GB recommended for MAIN"

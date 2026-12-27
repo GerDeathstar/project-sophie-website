@@ -1,0 +1,64 @@
+<p>Ryuku’s Linux walkthrough for a fresh server. You’ll use an administrator account for system setup and the <code>steam</code> account to run the game server. If you already have a working server, stop it, back up your world and settings, then <a href="#linux-presets">skip to Step 6</a>.</p>
+<ol class="steps">
+  <li><strong>Allow players to connect</strong>
+    <p>For public play on the default ports, allow <b>UDP 16261 and 16262</b> through the server firewall. On a home network, forward both UDP ports on your router to the server’s LAN address. LAN-only games can skip router forwarding. Match any custom ports in your INI.</p>
+    <p>If UFW is already active, run these as your administrator account. Check any cloud firewall separately.</p>
+    <pre><code>sudo ufw allow 16261/udp
+sudo ufw allow 16262/udp
+sudo ufw reload</code></pre>
+  </li>
+  <li><strong>Create a separate server user</strong>
+    <p>Skip this command if the <code>steam</code> user already exists.</p>
+    <pre><code>sudo useradd -m -s /bin/bash steam</code></pre>
+  </li>
+  <li><strong>Install SteamCMD</strong>
+    <p>Follow <a href="{{ game.steamcmd }}" target="_blank" rel="noopener">Valve’s Linux instructions</a> for your distribution. The next step assumes the <code>steam</code> account can run <code>steamcmd</code>. For a manual installation use the path to its <code>steamcmd.sh</code> instead.</p>
+  </li>
+  <li><strong>Download the dedicated server</strong>
+    <p>From your administrator account, create the installation directory and switch to the server user.</p>
+    <pre><code>sudo mkdir -p /opt/pzserver
+sudo chown steam:steam /opt/pzserver
+sudo -iu steam
+cd "$HOME"
+nano update-pzserver.sh</code></pre>
+    <p>Save these two lines in the script. If you installed SteamCMD manually, replace <code>steamcmd</code> with your executable, for example <code>"$HOME/Steam/steamcmd.sh"</code>.</p>
+    <pre><code>#!/bin/bash
+steamcmd +force_install_dir /opt/pzserver +login anonymous +app_update 380870 validate +quit</code></pre>
+    <p>Save and close the editor. Make the script executable and run it. You can reuse it for updates with the server stopped. Check local launcher edits again after validation.</p>
+    <pre><code>chmod +x update-pzserver.sh
+./update-pzserver.sh</code></pre>
+  </li>
+  <li><strong>Test without mods</strong>
+    <p>Still as <code>steam</code>, start the server. Create the admin password when prompted. Check you can join and then enter <code>quit</code> in the server console. Wait for shutdown before copying files.</p>
+    <pre><code>cd /opt/pzserver
+./start-server.sh</code></pre>
+  </li>
+  <li id="linux-presets"><strong>Place the Sophie preset files manually</strong>
+    {% include preset.html entry=game %}
+    <p>Download and extract the ZIP on your own computer. Open its <code>Server</code> folder. Using your file manager or SFTP, copy the three matching files directly into the server user’s <code>~/Zomboid/Server/</code> folder. With the user created above this is normally <code>/home/steam/Zomboid/Server/</code>.</p>
+    <p>Keep the original Sophie filenames and capitalisation. The server user must be able to read and update these files. Skip the singleplayer folders. If you configured a different cache directory, use its Server folder instead.</p>
+    {% include server-files.html %}
+    <p>Make a note of the INI filename without <code>.ini</code>. You’ll need that exact name in Step 8.</p>
+  </li>
+  <li><strong>Check the server memory limit</strong>
+    <p>Check available memory and back up the server’s JSON file before editing. Run these commands on the server as <code>steam</code>.</p>
+    <pre><code>free -h --giga
+cd /opt/pzserver
+cp -n ProjectZomboid64.json ProjectZomboid64.json.bak
+nano ProjectZomboid64.json</code></pre>
+    <p>Find <code>-Xmx</code> under <code>vmArgs</code>. For example, <code>"-Xmx8g"</code> caps the Java heap at 8 GB. Leave space for Linux, non-heap memory and other services. If you use a container, stay within its memory limit too. Keep the remaining JSON intact.</p>
+  </li>
+  <li><strong>Run the Sophie profile in tmux</strong>
+    <p>Install <code>tmux</code> through your package manager if needed. If you’ve signed back in as an administrator, switch back with <code>sudo -iu steam</code>. Start a named session.</p>
+    <pre><code>tmux new -s sophie</code></pre>
+    <p>Inside tmux, run the following and type the name from Step 6 when prompted. The check prevents a typo from starting a blank profile in the default directory.</p>
+    <pre><code>cd /opt/pzserver
+if read -r -p "Profile name without .ini: " profile &amp;&amp;
+   [ -n "$profile" ] &amp;&amp; [ -f "$HOME/Zomboid/Server/$profile.ini" ]; then
+  ./start-server.sh -servername "$profile"
+else
+  echo "Check the profile name and Server directory."
+fi</code></pre>
+    <p>Allow the Workshop downloads to finish. Confirm the expected profile, join and test the world. Press <kbd>Ctrl</kbd> + <kbd>B</kbd>, release, then press <kbd>D</kbd> to detach. Reconnect as the same user with <code>tmux attach -t sophie</code>. Use <code>quit</code> in the server console for a clean shutdown.</p>
+  </li>
+</ol>

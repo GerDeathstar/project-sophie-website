@@ -1,0 +1,35 @@
+{% assign bisect = false %}
+{% if include.service == 'bisect' %}{% assign bisect = true %}{% endif %}
+<ol class="steps">
+  <li><strong>Pick your server</strong>
+    {% if bisect %}
+    <p>Choose {{ game.build }}. For a small modded group, start by considering 8–10 GB. For 16–20 players, budget at least 12 GB and allow room to scale. Watch actual usage as people join and explore.</p>
+    <p><a href="{{ game.bisect_offer }}" target="_blank" rel="sponsored noopener">BisectHosting · Sophie affiliate link</a> · Check whether the {{ game.bisect_discount }} first-month discount applies at checkout.</p>
+    {% else %}
+    <p>Pick enough slots for the players you expect online together. Check the plan’s current limits. Under <b>Version</b>, choose {{ game.build }}.</p>
+    <p><a href="{{ game.broccoli_offer }}" target="_blank" rel="sponsored noopener">Indifferent Broccoli · Sophie affiliate link</a> · Check the {{ game.broccoli_trial }} trial when signing up.</p>
+    {% endif %}
+  </li>
+  <li><strong>Replace the three server files</strong>
+    {% include preset.html entry=game %}
+    <p>Extract the archive on your computer. Only use the files in <code>Server</code>. Leave <code>Lua</code> and <code>Sandbox Presets</code> on your PC. Let the host generate its configuration, then stop the server. Back up the existing files and world.</p>
+    {% if bisect %}
+    <p>In the BisectHosting dashboard open <b>Files</b>, then <code>.cache/Server</code>. Enable hidden folders if necessary. Check the active INI name. Keep the filenames Bisect generated, including the two Lua suffixes.</p>
+    {% include server-files.html %}
+    {% else %}
+    <p>In <b>File Manager</b> go to <b>Home → server-data → Server</b>. The usual profile is <code>pzserver</code>. If yours differs, keep the prefix the panel generated.</p>
+    {% include server-files.html prefix="pzserver" %}
+    {% endif %}
+    <p>Open each Sophie file in a text editor, copy its full contents and paste over the matching file in the panel. Save each one. Alternatively, rename the three extracted files to match the panel exactly and upload them together. Restore any custom passwords, ports and access rules before starting.</p>
+    <p><a href="{% if bisect %}{{ game.bisect }}{% else %}{{ game.broccoli }}{% endif %}" target="_blank" rel="noopener">Provider instructions</a></p>
+  </li>
+  <li><strong>Follow the first start in Console</strong>
+    <p>Start the server. It downloads the items listed in <code>WorkshopItems</code> in the INI. Allow roughly 20–40 minutes for the first run, sometimes longer. Leave it running while downloads are progressing.</p>
+    {% if bisect %}
+    <p>Watch for the memory report as startup settles. Confirm the server is running without recurring errors. Copy the address from <b>Home</b> and try joining.</p>
+    {% else %}
+    <p>Wait for the panel to report <b>Online</b> and for the rapid startup messages to settle. Copy the address from <b>Server Management</b> and try joining.</p>
+    {% endif %}
+    <p>Check the mods and sandbox settings in a fresh test world before opening the server to players.</p>
+  </li>
+</ol>

@@ -1,0 +1,18 @@
+<p class="warning"><b>Playing and hosting on the same PC?</b> Use separate Windows accounts for the server and your game client. Players have reported world resets when both use the same profile. Back up saves on both sides and shut down the server cleanly.</p>
+<ol class="steps">
+  <li><strong>Separate the two accounts</strong>
+    <p>If the server runs on a separate machine, skip to Step 2. Otherwise, create a second Windows user with a password and sign into it once so Windows creates its folders. Keep the game under your usual account and run the dedicated server as the second user, or do the reverse. Use <b>Shift + right-click → Run as different user</b> where available.</p>
+    <p>Each account has a separate <code>%USERPROFILE%\Zomboid</code> directory. Set up the files under the account that will actually run the server. <a href="https://www.reddit.com/r/projectzomboid/comments/10efrx8/why_does_my_world_reset_every_time_i_join_my/" target="_blank" rel="noopener">Original community workaround</a></p>
+  </li>
+  <li><strong>Test the server first</strong><p>Install Project Zomboid Dedicated Server from Steam’s Tools library. Confirm the server and client builds match. Run <code>StartServer64.bat</code> under the server account, set an admin password when prompted and test a connection. Enter <code>quit</code> in the server console before editing files.</p></li>
+  <li><strong>Install the multiplayer preset</strong>
+    {% include preset.html entry=game %}
+    <p>Extract the archive. Copy the three files from <code>Server</code> to <code>%USERPROFILE%\Zomboid\Server</code> under the server account. Back up any matching files first.</p>
+    {% include server-files.html %}
+  </li>
+  <li><strong>Start the matching profile</strong>
+    <p>In Command Prompt in the dedicated server installation directory, run the command below. Replace <code>example</code> with the exact Sophie INI name without its extension.</p>
+    <pre><code>StartServer64.bat -servername "example"</code></pre>
+    <p>For friends outside your network, check the router and firewall allow the configured UDP ports, normally 16261 and 16262. Allow the Workshop downloads to finish. Connect from the other account and verify the profile before inviting anyone else.</p>
+  </li>
+</ol>

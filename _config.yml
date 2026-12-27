@@ -1,0 +1,5 @@
+title: Project Sophie
+url: https://www.project-sophie.com
+baseurl: ""
+# No plugins or custom Actions required.
+exclude: [MAINTENANCE.md, Gemfile, Gemfile.lock, vendor]

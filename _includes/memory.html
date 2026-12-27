@@ -1,0 +1,9 @@
+<li><strong>Set the client’s memory limit</strong>
+  <p>Close the game. In your Steam Library, right-click <b>Project Zomboid → Manage → Browse local files</b>. On Windows, back up <code>ProjectZomboid64.json</code> and open the original in Notepad.</p>
+  <p>Under <code>vmArgs</code>, find the entry starting with <code>-Xmx</code>. If your PC has enough headroom, change <code>"-Xmx3072m"</code> or the existing value to <code>"-Xmx{{ game.memory }}g"</code>. Keep the quotes, surrounding commas and <code>.json</code> extension intact.</p>
+  <p>Using <b>Alternate Launch</b>? Set the same limit in <code>ProjectZomboid64.bat</code> too. The launcher can use a separate setting.</p>
+  <details class="fileguide"><summary>Check that the change worked</summary>
+    <p>Once downloads finish, launch the game through Steam, reach the main menu and quit. Open <code>%USERPROFILE%\Zomboid\console.txt</code> and find <b>Memory max:</b> near the top. With the {{ game.memory }} GB example you should see roughly {{ game.memory | times: 1024 }} MB. Around 3,000 MB means you should recheck the launcher file and extension.</p>
+    <p>Allow room for the operating system, other programs and any server running on this PC. More memory can mean longer pauses. Sophie recommends a client limit of {{ game.max_memory }} GB at most. Check it again after updates or file verification.</p>
+  </details>
+</li>

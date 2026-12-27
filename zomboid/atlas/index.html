@@ -1,20 +1,24 @@
+---
+layout: null
+---
+{% assign pz = site.data.sophie.games | where: "slug", "zomboid" | first %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sophie Atlas | Project Zomboid Build 42</title>
-  <meta name="description" content="Explore Knox Country, Big Bear Lake and Tikitown. Find street names, jump to coordinates and share locations with other Project Sophie players.">
+  <title>Sophie Atlas | Project Zomboid {{ pz.build }}</title>
+  <meta name="description" content="Explore Knox Country and the Sophie map mods. Find street names, jump to coordinates and share locations with other Project Sophie players.">
   <meta name="theme-color" content="#131421">
-  <link rel="icon" type="image/png" href="/assets/art/icon_dumb.png">
-  <link rel="apple-touch-icon" href="/assets/art/icon_dumb.png">
-  <link rel="stylesheet" href="atlas.css?v=2">
+  <link rel="icon" type="image/png" href="/assets/art/{{ site.data.sophie.icon }}">
+  <link rel="apple-touch-icon" href="/assets/art/{{ site.data.sophie.icon }}">
+  <link rel="stylesheet" href="atlas.css?v={{ site.time | date: '%s' }}">
   <script defer src="world.js?v=6" onerror="document.getElementById('load').textContent='Map data unavailable. Refresh to retry.'"></script>
-  <script defer src="atlas.js?v=2"></script>
+  <script defer src="atlas.js?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body>
   <header>
-    <a class="brand" href="/" aria-label="Back to Project Sophie"><span aria-hidden="true">‹</span><img src="/assets/art/sophie_logo_transparent.webp" alt=""><b>Project <em>Sophie</em></b></a>
+    <a class="brand" href="/" aria-label="Back to Project Sophie"><span aria-hidden="true">‹</span><img src="/assets/art/{{ site.data.sophie.logo }}" alt=""><b>Project <em>Sophie</em></b></a>
     <h1>Sophie Atlas</h1><span class="grow"></span>
     <button id="share" title="Copy a link to the map centre" aria-label="Share location">Share<span>location</span></button>
     <button id="layers" aria-controls="panel" aria-expanded="false">Layers<span>&amp; key</span></button>
@@ -47,7 +51,7 @@
       <h3>Building key</h3>
       <div class="key" id="key"></div>
       <hr>
-      <p>Sophie Atlas · Build 42<br>Project Zomboid © The Indie Stone. Big Bear Lake by Petrovick &amp; PowerUpMvk. Tikitown by Drazion, Seinne, Reaver606 &amp; WOOTIKITIKI. Zoom in for street names in the vanilla world, Big Bear Lake and Tikitown. Use Fit to centre either mod. Colours approximate the game map.</p>
+      <p>Sophie Atlas · {{ pz.build }}<br>Project Zomboid © The Indie Stone. Big Bear Lake by Petrovick &amp; PowerUpMvk. Tikitown by Drazion, Seinne, Reaver606 &amp; WOOTIKITIKI. Zoom in for street names across the map. Use Fit to centre a mod. Colours approximate the game map.</p>
     </section>
     <div id="load" role="status">Loading Knox Country…</div>
     <noscript>Enable JavaScript to view the map.</noscript>

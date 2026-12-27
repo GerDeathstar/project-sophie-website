@@ -1,0 +1,33 @@
+<p>Hosting through the game menu works well for a quick session with a friend or two. For a larger group, a persistent world or recurring issues, try <a href="?mode=server#setup">running a dedicated server</a> or <a href="?mode=rented#setup">renting one</a>.</p>
+<p class="warning"><b>Hosting and playing on one PC?</b> We recommend {{ game.coop_ram }} of RAM. On a 16 GB machine keep the server at 6 GB or less, and lower the client limit if necessary. Both processes and Windows need room. If that’s too tight, host on another machine.</p>
+<p class="shortcut"><a href="#initializing">Stuck on “Initializing”? Jump to Step 3 ↓</a></p>
+<ol class="steps">
+  {% include memory.html %}
+  <li><strong>Download the collection and host preset</strong>
+    <p>Use a clean {{ game.build }} installation. Check your Steam branch and opt out of legacy or test versions. Subscribing to the <a href="{{ workshop }}" target="_blank" rel="noopener">whole collection</a> is optional for the host, but the workaround below requires an up-to-date local copy.</p>
+    {% include preset.html entry=game %}
+    {% include preset-location.html %}
+    <p>The three matching files inside <code>Server</code> create the Sophie profile in <b>Host</b>. Select the profile matching the downloaded INI filename. Set the server memory separately, start a fresh test world and create a character. If you load in successfully, skip Step 3.</p>
+  </li>
+  <li id="initializing"><strong>Stuck on “Initializing”? Copy the Workshop files</strong>
+    <p>This optional Windows fix is for stalled server downloads. Let Steam finish the client downloads first, then close the game, host and Steam. You need <b>both the mod folders and their manifest</b>.</p>
+    <p>Start from the appropriate Steam library for each path. The destination has a second <code>steamapps</code> inside the game folder. Back up the destination folders and manifest before replacing them.</p>
+    <div class="transfer">
+      <b>1 · Mod folders</b>
+      <span>Copy all folders from</span><code>steamapps\workshop\content\108600</code>
+      <span>Into the server folder</span><code>steamapps\common\ProjectZomboid\steamapps\workshop\content\108600</code>
+      <p>Move old contents out of the <b>destination</b> first to avoid mixing versions. Leave the client’s copy in place.</p>
+    </div>
+    <div class="transfer">
+      <b>2 · Workshop manifest</b>
+      <span>Copy this file</span><code>steamapps\workshop\appworkshop_108600.acf</code>
+      <span>To this location</span><code>steamapps\common\ProjectZomboid\steamapps\workshop\appworkshop_108600.acf</code>
+    </div>
+    <p>Reopen Steam, launch the game and try the same Sophie host profile. Check you can create a character and reach the world.</p>
+  </li>
+  <li><strong>Customise your world</strong>
+    <p>Once you’ve loaded in, use the in-game admin tools. As host, enter this in chat, replacing the example with your exact username.</p>
+    <pre><code>/grantadmin "your name"</code></pre>
+    <p>If it fails, paste the full Steam name between the quotes, including any special characters. Some world settings only apply when generating a new save. Test these before starting your long-term world.</p>
+  </li>
+</ol>

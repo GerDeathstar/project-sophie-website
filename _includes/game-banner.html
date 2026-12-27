@@ -1,0 +1,20 @@
+<section class="gameBanner {{ game.slug }}" aria-labelledby="title">
+  <div class="wrap">
+    <div class="pitch">
+      <div class="kicker">{{ game.mods }} mods · {{ game.build }}</div>
+      <h1 id="title">{{ game.name }}</h1>
+      <p>{{ game.intro }}</p>
+      <div class="actions">
+        <a class="btn" href="#setup">{% if page.game == 'zomboid' %}Start setup{% else %}Installation guide{% endif %} ↓</a>
+        <a class="btn secondary" href="https://steamcommunity.com/sharedfiles/filedetails/?id={{ game.workshop }}" target="_blank" rel="noopener">Steam Workshop <svg class="icon external" aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </div>
+    <img class="gameArt" src="/assets/art/{{ game.art }}" alt="{{ game.alt }}" fetchpriority="high">
+  </div>
+  <img class="tear" src="/assets/art/paper-edge.svg" alt="">
+</section>
+<div class="wrap prerequisites">
+  <div><strong>Required</strong> {{ game.requirements }}{% if game.ram %}<br><strong>Memory</strong> {{ game.ram }}{% endif %}</div>
+  {% include preset.html entry=game %}
+</div>
+{% if game.notice != blank and game.notice != '' %}<p class="wrap warning">{{ game.notice | escape }}</p>{% endif %}

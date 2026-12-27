@@ -1,0 +1,17 @@
+{% include icons.html %}
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/art/{{ sophie.logo }}" alt=""><span>Project <b>Sophie</b></span></a>
+    <button id="menu" aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg> Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="/" {% if page.url == '/' or page.url == '/index.html' %}aria-current="page"{% endif %}>Home</a>
+      {% for item in sophie.games %}
+        <a href="/{{ item.slug }}/" {% if item.slug == page.game %}aria-current="page"{% endif %}>{{ item.name }}</a>
+      {% endfor %}
+      <a href="/zomboid/atlas/">World Map (PZ)</a>
+      <a href="/#about">About</a>
+      <a href="/help/" {% if page.support %}aria-current="page"{% endif %}>Need help?</a>
+    </nav>
+    {% include discord.html %}
+  </div>
+</header>

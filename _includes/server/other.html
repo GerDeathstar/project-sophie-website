@@ -1,0 +1,10 @@
+<ol class="steps">
+  <li><strong>Find the active profile</strong><p>Choose the supported game build. Run the server once to generate the configuration, then stop it and back up its settings and saves. Use the host’s file manager or SFTP to find the active Server folder. Check the profile name in the startup settings.</p></li>
+  <li><strong>Apply the multiplayer settings</strong>
+    {% include preset.html entry=game %}
+    <p>Extract the ZIP locally. Use only its <code>Server</code> files. Replace the contents of the three matching files in your panel, keeping the names your host expects.</p>
+    {% include server-files.html %}
+    <p>Keep the supplied mod and map order. Restore custom passwords, ports and access settings. If the panel regenerates files, put the matching settings in the panel as well.</p>
+  </li>
+  <li><strong>Start a test world</strong><p>Watch Console while the server downloads the Workshop items. Confirm it loaded the correct profile and check for missing mods or maps. Test with one client before inviting everyone else.</p></li>
+</ol>

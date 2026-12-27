@@ -1,122 +1,53 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project Sophie | Project Zomboid &amp; RimWorld mod collections</title>
-  <meta name="description" content="Explore Project Sophie's Vanilla++ collections for Project Zomboid and RimWorld. Find Steam Workshop links, presets, setup instructions and community support.">
-  <meta property="og:title" content="Project Sophie | Vanilla++ mod collections">
-  <meta property="og:description" content="Play Project Zomboid and RimWorld with curated mods, tested load orders and a community of 10,000+ players.">
-  <meta property="og:type" content="website">
-  <meta name="theme-color" content="#131421">
-  <link rel="icon" type="image/png" href="assets/art/icon_dumb.png">
-<link rel="apple-touch-icon" href="assets/art/icon_dumb.png">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <noscript><style>@media(max-width:800px){header{position:relative}.bar{height:auto;flex-wrap:wrap}button{display:none}nav{display:flex;position:static;padding:0;flex-wrap:wrap;gap:13px;width:100%;box-shadow:none}nav a{font-size:14px}}</style></noscript>
-</head>
-<body id="home">
-  <a class="skip" href="#main">Skip to content</a>
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
-  <symbol id="chat" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 4Q7 3 9 3l.7 1.6q2.3-.5 4.6 0L15 3q2 0 4 1 4.2 6 4.2 13.2-2.6 2.2-6 3.2l-1.3-2.2 2-1.2-.5-.5q-5.4 2.5-10.8 0l-.5.5 2 1.2-1.3 2.2q-3.4-1-6-3.2Q.8 10 5 4M6.3 12a1.95 2.25 0 1 0 3.9 0 1.95 2.25 0 1 0-3.9 0m7.5 0a1.95 2.25 0 1 0 3.9 0 1.95 2.25 0 1 0-3.9 0"/>
-</symbol>
-  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/>
-</symbol>
-</svg>
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="#home"><img src="assets/art/sophie_logo_transparent.webp" alt=""><span>Project <b>Sophie</b></span></a>
-      <button aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg> Menu
-      </button>
-      <nav id="nav" aria-label="Main"><a href="#home" aria-current="location">Home</a><a href="#collections">Collections</a><a href="#setup">Setup guides</a><a href="/zomboid/atlas/">World Map</a><a href="#about">About</a>
-      </nav>
-      <a class="btn" href="https://discord.gg/MkfCEcx43b" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>Join Discord</a>
+---
+layout: default
+title: Project Sophie | Project Zomboid & RimWorld mod collections
+description: Explore Project Sophie's Vanilla++ collections for Project Zomboid and RimWorld. Find Steam Workshop links, presets, setup instructions and the interactive world map.
+---
+{% assign sophie = site.data.sophie %}
+<section class="hero" aria-labelledby="title">
+  <img class="city" src="/assets/art/{{ sophie.hero }}" fetchpriority="high" alt="Sophie carrying a barbed wire bat on a deserted street">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div class="kicker">Vanilla++ mod collections</div>
+    <h1 id="title">Project <span>Sophie</span></h1>
+    <p>Curated mods and ready-to-use presets for Project Zomboid and RimWorld. More content, still the games you love.</p>
+    <div class="actions">
+      <a class="btn" href="#collections">Explore collections ↓</a>
+      <a class="btn secondary" href="/zomboid/atlas/"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>World Map</a>
     </div>
-  </header>
-  <main id="main">
-    <section class="hero" aria-labelledby="title">
-      <img class="city" src="assets/art/Sophie_comic.webp" fetchpriority="high" alt="Sophie carrying a barbed wire bat on a deserted street">
-      <div class="dots">
-      </div>
-      <div class="wrap">
-        <div class="kicker">Vanilla++ mod collections
-        </div>
-        <h1 id="title">Project <span>Sophie</span></h1>
-        <p>Curated mods and ready-to-use presets for Project Zomboid and RimWorld. More content, still the games you love.</p>
-        <div class="actions"><a class="btn" href="#collections">Explore collections <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-          <a class="btn secondary" href="https://discord.gg/MkfCEcx43b" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>Join Discord</a>
+  </div>
+  <img class="tear" src="/assets/art/paper-edge.svg" alt="">
+</section>
+<section class="wrap" id="collections">
+  <h2><span>Mod collections</span></h2>
+  <div class="grid">
+    {% for item in sophie.games %}
+    <article>
+      <a class="scene" href="/{{ item.slug }}/" aria-label="Explore {{ item.name }}">
+        <img loading="lazy" src="/assets/art/{{ item.art }}" alt="{{ item.alt }}">
+        <span class="tag">{{ item.build }}</span>
+      </a>
+      <div class="copy">
+        <div class="cardTop"><h3>{{ item.name }}</h3><span class="count">{{ item.mods }} mods</span></div>
+        <p>{{ item.summary }}</p>
+        {% if item.notice and item.notice != '' %}<p class="warning">{{ item.notice | escape }}</p>{% endif %}
+        <div class="links">
+          <a href="/{{ item.slug }}/">Presets &amp; setup →</a>
+          <a href="https://steamcommunity.com/sharedfiles/filedetails/?id={{ item.workshop }}" target="_blank" rel="noopener">Steam Workshop <svg class="icon external" aria-hidden="true"><use href="#out"/></svg></a>
         </div>
       </div>
-      <img class="tear" src="assets/art/paper-edge.svg" alt="">
-    </section>
-    <section class="wrap" id="collections">
-      <h2><span>Mod collections</span></h2>
-      <div class="grid">
-        <article>
-          <div class="scene"><img loading="lazy" src="assets/art/Sophie_van.webp" alt="Sophie taking a break on a car with her backpack and baseball bat"><span class="tag">Build 42</span>
-          </div>
-          <div class="copy">
-            <h3>Project Zomboid</h3>
-            <p>More vehicles, weapons, professions, locations and gameplay mechanics. Sophie expands virtually every aspect of Project Zomboid while preserving the original survival experience. Includes singleplayer and multiplayer presets.</p>
-            <div class="links"><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3773856464" target="_blank" rel="noopener">Steam Workshop <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a><a href="#pz">Presets &amp; setup ↓</a>
-              <a href="/zomboid/atlas/">Open World Map ↗</a>
-            </div>
-          </div>
-        </article>
-        <article>
-          <div class="scene">
-            <img class="land" src="assets/art/rimworld_preview.jpg" loading="lazy" alt="RimWorld Odyssey promotional artwork">
-            <span class="tag">1.7 · Odyssey</span>
-          </div>
-          <div class="copy">
-            <h3>RimWorld</h3>
-            <p>Build your next colony with a hand-picked collection of mods centred around the Vanilla Expanded series, complemented by additional content, quality-of-life improvements and a preconfigured load order.</p>
-            <div class="links"><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3222036691" target="_blank" rel="noopener">Steam Workshop <svg aria-hidden="true" class="icon"><use href="#out"/></svg></a><a href="https://drive.google.com/file/d/1vS4dvuq6wWP2GLdBQ94AenrO3jGAU9jA/view?usp=drive_link" target="_blank" rel="noopener">Download RimSort preset ↓</a>
-            </div>
-          </div>
-        </article>
-      </div>
-      <p class="legacy"><strong>Still on Build 41?</strong> Use the legacy <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2992074819" target="_blank">Zomboid collection</a> and its matching preset.</p>
-    </section>
-    <section id="setup" class="wrap">
-      <h2><span>Setup guides</span></h2>
-      <details id="pz">
-        <summary>Project Zomboid · Build 42
-        </summary>
-        <ol>
-          <li>Subscribe to the mods in the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3773856464" target="_blank" rel="noopener">Build 42 collection</a> and wait for Steam to finish downloading.</li>
-          <li>Check <a href="https://discord.gg/MkfCEcx43b" target="_blank" rel="noopener">our Discord</a> for the current preset link and installation guide. Choose the singleplayer or multiplayer files for your setup.</li>
-          <li>Follow the included setup instructions and keep the supplied load order. For an existing world, back up your save before changing mods.</li>
-        </ol>
-      </details>
-      <details>
-        <summary>RimWorld · 1.7 Odyssey
-        </summary>
-        <ol>
-          <li>Check the DLC requirements on the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3222036691" target="_blank" rel="noopener">collection page</a> and subscribe to the mods.</li>
-          <li>Wait for Steam to finish, then <a href="https://drive.google.com/file/d/1vS4dvuq6wWP2GLdBQ94AenrO3jGAU9jA/view?usp=drive_link" target="_blank" rel="noopener">download the RimWorld preset</a> and follow the installation notes for the collection.</li>
-          <li>Check for missing dependencies in the Mods menu before starting your colony.</li>
-        </ol>
-      </details>
-      <details>
-        <summary>Need help?
-        </summary>
-        <p>Post in <a href="https://discord.gg/MkfCEcx43b" target="_blank" rel="noopener">Discord</a> with your game version, preset version and what happened. Include your log and mention any mods you added or removed. For Zomboid, tell us if you're playing solo, hosting co-op or running a dedicated server.</p>
-      </details>
-    </section>
-    <section id="about">
-      <div class="wrap">
-        <div>
-          <h2><span>About Sophie</span></h2>
-          <p>Project Sophie started in 2020 with a simple philosophy: Vanilla++. More content but still the games we fell in love with.
-<br>
-Every collection is curated by Deathstar, configured and tested as a complete package. Today, Sophie is backed by a community of over 10,000 players, dedicated game servers and active support via Discord.</p>
-        </div><a class="btn" href="https://discord.gg/MkfCEcx43b" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>Join Discord</a>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <div class="wrap"><span>© <span id="year">2027</span> <b>Project Sophie</b> by Deathstar</span><a href="#home">Back to top ↑</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% include atlas.html %}
+<section id="about">
+  <div class="wrap">
+    <div>
+      <h2><span>About Sophie</span></h2>
+      <p>Project Sophie started in 2020 with a simple philosophy: Vanilla++. More content but still the games we fell in love with.</p>
+      <p>Every collection is curated by Deathstar, configured and tested as a complete package. Today, Sophie is backed by a community of {{ sophie.community }} players, dedicated game servers and active support via Discord.</p>
     </div>
-  </footer>
-  <script src="assets/js/main.js?v=3"></script>
-</body></html>
+    {% include discord.html %}
+  </div>
+</section>

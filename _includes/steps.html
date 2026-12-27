@@ -1,0 +1,48 @@
+{% assign route = include.mode %}
+{% assign workshop = 'https://steamcommunity.com/sharedfiles/filedetails/?id=' | append: game.workshop %}
+{% case route %}
+{% when 'solo' %}
+  <p>Use a fresh save on {{ game.requirements }}. Keep your old worlds with the mod lists they were created with.</p>
+  {% include clean-zomboid.html %}
+  <ol class="steps">
+    <li><strong>Download the mods and presets</strong>
+      <p>Leave plenty of space on the game drive. The mods alone can take over 10 GB. An SSD helps with the first load.</p>
+      <p>Open the <a href="{{ workshop }}" target="_blank" rel="noopener">Sophie {{ game.build }} collection</a> and select <b>Subscribe to All</b>. Choose <b>Add Only</b> to keep other subscriptions or <b>Overwrite</b> for a Sophie-only list. A clean setup makes troubleshooting easier. Wait for Steam to finish before starting the game.</p>
+      {% include preset.html entry=game %}
+    </li>
+    <li><strong>Place the preset folders</strong>{% include preset-location.html %}</li>
+    {% include memory.html %}
+    <li><strong>Apply the mod preset and restart</strong>
+      <p>Launch Project Zomboid through Steam. Open <b>Mods</b>, select the current Sophie preset from the dropdown and confirm. Let the Lua reload finish. Close and restart the game so model and texture changes initialise.</p>
+      <p><b>Skip Enable All.</b> The preset chooses the intended mods and load order. Build 42 has its own preset menu, so you can skip Mod Manager and the old double-sized texture setting. If the preset is missing, revisit Step 2.</p>
+    </li>
+    <li><strong>Load the sandbox preset</strong>
+      <p>Choose <b>Solo → Custom Sandbox</b>. Select the Sophie sandbox preset from the dropdown first, then customise it. Apocalypse, Survivor and Builder skip the settings the collection was balanced around.</p>
+      <p>The first load can include a black screen. Wait for <b>Click to Start</b>. If loading stays unusually slow, check the memory limit in Step 3 and your drive’s free space.</p>
+    </li>
+  </ol>
+{% when 'join' %}
+  <p>Ask your host which game build and Sophie preset the server runs, including any extras. Match the host’s branch.</p>
+  <ol class="steps">
+    <li><strong>Download the mods</strong><p>For a standard Sophie setup you can subscribe to the <a href="{{ workshop }}" target="_blank" rel="noopener">collection</a> in advance. Use the host’s list if it differs. Let Steam finish before connecting.</p></li>
+    {% include memory.html %}
+    <li><strong>Connect to the host</strong><p>Use <b>Join</b> or accept your friend’s invitation. Allow the game to install missing Workshop items. The server supplies the world settings. Skip the singleplayer sandbox and hosting steps.</p></li>
+    <li><strong>Check the connection</strong><p>If a Workshop version differs, close the game and check Steam downloads. Ask the host to check theirs too. Keep the exact error message and your <code>console.txt</code> if the problem persists.</p></li>
+  </ol>
+{% when 'coop' %}
+  {% include coop.html %}
+{% when 'server', 'rented' %}
+  {% assign providers = site.data.setup.hosts | where: 'mode', route %}
+  {% for provider in providers %}
+    <div data-platform="{{ provider.id }}" class="hostGuide">
+      <div class="stepName">{{ provider.title }}</div>
+      {% case provider.id %}
+      {% when 'linux' %}{% include server/linux.html %}
+      {% when 'windows' %}{% include server/windows.html %}
+      {% when 'bisect' %}{% include server/rented.html service="bisect" %}
+      {% when 'broccoli' %}{% include server/rented.html service="broccoli" %}
+      {% else %}{% include server/other.html %}
+      {% endcase %}
+    </div>
+  {% endfor %}
+{% endcase %}

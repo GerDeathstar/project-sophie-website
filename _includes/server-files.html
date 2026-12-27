@@ -1,0 +1,9 @@
+{% assign prefix = include.prefix | default: 'example' %}
+<div class="filelist">
+  <p><b>Match these three files</b> {% if prefix == 'example' %}using your own profile name in place of <code>example</code>.{% else %}for the <code>{{ prefix }}</code> profile.{% endif %}</p>
+  <dl>
+    <dt><code>{{ prefix }}.ini</code></dt><dd>Server settings, including Workshop IDs, enabled mods and map order.</dd>
+    <dt><code>{{ prefix }}_SandboxVars.lua</code></dt><dd>Sandbox rules, including loot and zombie settings.</dd>
+    <dt><code>{{ prefix }}_spawnregions.lua</code></dt><dd>Spawn locations available to new characters.</dd>
+  </dl>
+</div>

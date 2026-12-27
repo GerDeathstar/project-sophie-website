@@ -1,0 +1,57 @@
+---
+layout: default
+support: true
+title: Need help? | Project Sophie
+description: Get help with Project Sophie on Discord. Copy a report template for Project Zomboid or RimWorld and include the details we need to troubleshoot.
+---
+{% assign sophie = site.data.sophie %}
+<section class="gameBanner helpBanner" aria-labelledby="title">
+  <div class="wrap">
+    <div class="pitch">
+      <div class="kicker">Project Sophie support</div>
+      <h1 id="title">Need help?</h1>
+      <p>We handle all support on <b>Discord</b>. Join the server, find the support channel for your game and post your report there.</p>
+      <div class="actions">
+        {% include discord.html %}
+        <a class="btn secondary" href="#report">Report template ↓</a>
+      </div>
+    </div>
+    <img class="gameArt" src="/assets/art/{{ sophie.hero }}" alt="" fetchpriority="high">
+  </div>
+  <img class="tear" src="/assets/art/paper-edge.svg" alt="">
+</section>
+<section class="wrap report" id="report" aria-labelledby="reportTitle">
+  <h2 id="reportTitle"><span>Report an issue</span></h2>
+  <div class="reportGrid">
+    <div>
+      <p>What were you doing just before it went wrong? Tell us what you saw, including the exact error message. If it happens every time, tell us how to reproduce it.</p>
+      <p><b>Did you change the preset?</b> If you left it alone, say so. Otherwise list any mods you added or removed, changes to the load order and settings you tweaked.</p>
+      <label for="reportText">Your Discord message</label>
+      <textarea id="reportText" rows="9" spellcheck="true" aria-describedby="reportHint">Game and version:
+Sophie preset name or version:
+Setup (solo, multiplayer, host or server):
+Preset changes (none or list them):
+Steps to reproduce:
+What I expected:
+What happened and any errors:
+What I’ve already tried:</textarea>
+      <p id="reportHint">Fill this in here or copy it straight into Discord. Nothing is sent from this page.</p>
+      <div class="actions">
+        <button id="copyReport" type="button" class="btn" hidden>Copy report</button>
+        {% include discord.html %}
+      </div>
+      <p id="copyStatus" role="status"></p>
+    </div>
+    <aside class="notes">
+      <div class="kicker">Example report</div>
+      <h3>Stuck on Initializing</h3>
+      <p>“I’m hosting co-op on Windows with the unmodified Sophie preset. I select the server profile and click Start. It’s been on ‘Initializing’ for 40 minutes. Steam has finished downloading. It happens every time, even with a fresh world.”</p>
+      <p>Include your exact game build and preset name with your report.</p>
+      <hr>
+      <h3>Attach your log</h3>
+      <p>Grab the log from the session where it happened. A screenshot helps if the issue is visible on screen.</p>
+      <p><b>Project Zomboid</b><br>Attach <code>console.txt</code> from your Zomboid user folder. For hosting issues, include the server log too.</p>
+      <p><b>RimWorld</b><br>Include your player log and active mod list. Mention any DLC you’re missing.</p>
+    </aside>
+  </div>
+</section>

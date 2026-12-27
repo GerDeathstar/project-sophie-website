@@ -101,7 +101,7 @@ header {
   color:var(--gold)}
 
 nav {
-  gap:clamp(20px,3vw,54px)}
+  gap:clamp(16px,2.1vw,36px)}
 
 nav a {
   font-size:15px;
@@ -516,4 +516,202 @@ summary {
   nav a {font-size:14px}
   .bar .btn {padding-inline:13px}
 }
-nav a[href*="atlas"] {color:var(--gold)}
+
+
+/* Shared navigation */
+[hidden] {display:none!important}
+:focus-visible {outline-offset:3px}
+.btn:focus-visible, button:focus-visible {outline:3px solid #3997ff;outline-offset:-4px}
+#about p+p {margin-top:12px}
+h2:before {flex-shrink:0}
+.cardTop {width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cardTop h3 {margin:0}
+.count {padding:6px 12px;font:700 18px Oswald,sans-serif;background:var(--gold);transform:rotate(-3deg);text-transform:uppercase}
+.scene:hover img {filter:brightness(1.09)}
+.warning {padding:14px 18px;border-left:5px solid var(--rust);background:#ffe5bd}
+.atlasSection {padding-bottom:66px}
+.atlasBand {background:var(--ink);color:var(--paper);display:grid;grid-template-columns:45% 55%;box-shadow:5px 6px var(--ink);border:3px solid var(--ink);overflow:hidden}
+.atlasCopy {padding:clamp(24px,3vw,48px)}
+.atlasCopy h2 {margin:12px 0;font-size:clamp(38px,4vw,70px)}
+.atlasCopy h2:before,.atlasCopy h2:after {display:none}
+.atlasCopy .btn {margin-top:24px;width:fit-content}
+.mapArt {position:relative;display:grid;place-items:center;clip-path:polygon(10% 0,100% 0,100% 100%,0 100%)}
+.mapArt img {position:absolute;width:100%;height:100%;object-fit:cover}
+.mapArt span {position:relative;transform:rotate(-4deg);font:700 22px Oswald,sans-serif;text-transform:uppercase;background:var(--gold);padding:4px 15px;border:3px solid var(--ink);box-shadow:3px 4px var(--ink);color:var(--ink)}
+.mapArt span:after {content:"";position:absolute;left:45%;top:100%;border:12px solid transparent;border-top:16px solid var(--ink)}
+.mapArt:focus-visible span,.mapArt:hover span {background:white}
+.gameBanner {position:relative;background:var(--ink);color:var(--paper);overflow:hidden}
+.gameBanner .wrap {display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.pitch {padding:58px 25px 84px 0;z-index:1}
+.gameBanner h1 {font-size:clamp(54px,5.9vw,95px);color:var(--gold);text-shadow:3px 4px #a3362d;margin:15px 0 24px 4px}
+.gameBanner p {max-width:48ch;font-size:18px}
+.gameArt {position:absolute;inset:0 0 0 auto;width:51%;height:100%;object-fit:cover;object-position:45% 40%;mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.rimworld .gameArt {object-position:center}
+.gameBanner .actions {gap:12px}
+.prerequisites {display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:24px 0;border-bottom:2px solid var(--ink)}
+.prerequisites strong,.stepName {font:700 14px monospace;text-transform:uppercase;letter-spacing:1.5px;color:#963628;margin-right:8px}
+.preset {font:700 18px Oswald,sans-serif;text-transform:uppercase;text-decoration:none;border-bottom:3px solid var(--rust);display:inline-block}
+.steps .preset {display:block;width:fit-content;margin:6px 0 12px}
+.guideGrid {display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:6%;align-items:start}
+.notes {background:var(--ink);color:var(--paper);padding:28px;box-shadow:5px 6px var(--rust)}
+.notes h3 {margin:15px 0}
+.notes p {margin-bottom:18px}
+#setup .notes a {color:var(--gold)}
+#setup.setup {border:0;padding-top:40px}
+.wizard {background:#fffaf0;border:3px solid var(--ink);box-shadow:5px 6px var(--ink);padding:clamp(20px,3vw,46px);margin-bottom:42px}
+.wizard h3 {margin:12px 4px 24px;font-size:clamp(26px,2.4vw,40px);width:fit-content}
+.wizard h3:focus {outline:0}
+.options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wizard button {display:block;text-align:left;clip-path:none}
+.option {position:relative;background:var(--paper);padding:20px 46px 20px 22px;border:2px solid var(--ink)}
+.option:after {content:'→';position:absolute;top:calc(50% - 15px);right:14px;font:700 24px Arial}
+.option strong {display:block;font:700 22px/1.2 Oswald,sans-serif}
+.option span {display:block;margin-top:8px;font:16px/1.35 Arial,sans-serif;text-transform:none;letter-spacing:0}
+.option:hover,.option:focus-visible {background:var(--gold)}
+.back {min-height:44px;background:transparent;padding:0 8px;text-decoration:underline;text-underline-offset:5px}
+[data-choices] .back {margin-top:18px}
+#guideNav {display:flex;gap:15px;flex-wrap:wrap;justify-content:space-between}
+.steps {list-style:none;padding:0;counter-reset:guide;max-width:78ch;margin-bottom:32px}
+.steps li {position:relative;padding-left:56px;counter-increment:guide}
+.steps li+li {margin-top:26px}
+.steps li:before {content:counter(guide,decimal-leading-zero);position:absolute;left:0;top:0;background:var(--gold);font:700 19px/38px Oswald,sans-serif;text-align:center;width:39px;transform:skewX(-9deg)}
+.steps strong {display:block;font:700 23px/1.3 Oswald,sans-serif}
+.steps p {margin:8px 0 0}
+code {font-size:.94em;overflow-wrap:anywhere;background:#19192d0c;padding:1px 3px}
+.platform {border-left:4px solid var(--rust);padding:12px 16px;margin-top:15px;background:var(--paper)}
+.platform b {display:block}
+.fileguide summary {font-size:17px}
+.fileguide p:last-child {margin-bottom:16px}
+.support {max-width:80ch;border-top:1px solid #13142144;padding-top:20px}
+@media(min-width:801px) and (max-width:1050px){
+  nav {gap:14px}.bar .brand{font-size:19px}.bar .btn{font-size:14px;padding-inline:12px}
+  .gameBanner .actions .btn{padding-inline:10px;font-size:14px}
+}
+@media(max-width:800px){
+  html:not(.has-menu) header{position:relative}
+  html:not(.has-menu) .bar{height:auto;flex-wrap:wrap}
+  html:not(.has-menu) #menu{display:none}
+  html:not(.has-menu) nav{display:flex;position:static;flex-wrap:wrap;gap:12px;padding:0;width:100%;box-shadow:none}
+  nav.open{max-height:calc(100dvh - 64px);overflow:auto}
+  .atlasBand,.guideGrid,.gameBanner .wrap,.options {grid-template-columns:1fr;gap:0}
+  .mapArt {min-height:215px;clip-path:none;grid-row:1}
+  .atlasSection {padding-bottom:42px}
+  .gameArt {width:100%;height:clamp(185px,54vw,340px);object-position:center 42%;mask-image:linear-gradient(black 63%,transparent)}
+  .pitch {padding:clamp(168px,50vw,308px) 0 62px}
+  .pitch h1 {font-size:clamp(40px,10.5vw,71px)}
+  .pitch p {font-size:16px}
+  .gameBanner .actions {gap:8px}
+  .gameBanner .actions .btn {font-size:14px}
+  .notes {margin-bottom:26px}
+  .option {padding:14px 34px 14px 14px}
+  .option strong {font-size:19px}
+  .option span {font-size:15px}
+  .options {gap:12px}
+  .option:after {right:10px}
+  .steps li {padding-left:0}
+  .steps strong {padding-left:47px;min-height:37px;display:flex;align-items:center;font-size:20px}
+  .steps li:before {width:34px;line-height:34px;font-size:17px}
+  .wizard {padding:18px;font-size:16px}
+  .wizard h3 {transform:none;margin-inline:0}
+  h2 {font-size:clamp(26px,7vw,34px)}
+  .count {font-size:16px}
+  .prerequisites {gap:12px}
+  .guideGrid {margin-bottom:10px}
+}
+.external {width:1em;height:1em;vertical-align:-.12em}
+@media(max-width:480px){
+  .cardTop h3 {font-size:clamp(23px,6.6vw,30px)}
+  .count {font-size:14px;padding:4px 7px}
+  .cardTop {gap:6px}
+}
+
+/* Installation and support guides */
+.guideGrid > *, .guide, .hostGuide {min-width:0;overflow-wrap:anywhere}
+.guide > p,.hostGuide > p {max-width:78ch;margin-bottom:20px}
+.clean {max-width:78ch;background:var(--paper);border:2px solid var(--ink);padding:0 20px;margin:0 0 30px}
+.guideGrid .clean {background:#fffaf0}
+.clean summary {gap:12px;padding:14px 0;font-size:19px}
+.clean ol {padding-left:1.35em}
+.clean p {margin-bottom:12px}
+.clean li::marker {font-weight:bold;color:#963628}
+.hostGuide .stepName {display:inline-block;background:var(--gold);color:var(--ink);padding:5px 10px;margin-bottom:18px}
+.hostGuide + .hostGuide {border-top:2px solid;padding-top:26px}
+.hostGuide[hidden] + .hostGuide {border:0;padding:0}
+.steps li,.clean {scroll-margin-top:12px}
+.steps .fileguide {margin-top:8px}
+.fileguide summary {gap:10px;padding-block:12px}
+.filelist,.transfer {margin:15px 0;background:var(--paper);border-left:4px solid var(--gold);padding:14px 18px;font-size:.95em}
+.filelist p {margin:0}
+.filelist dl {margin:0}
+.filelist dt {margin-top:12px;font-weight:bold}
+.filelist dd {margin:2px 0 0}
+.transfer span {display:block;margin-top:12px;font-weight:bold;font-size:.95em;color:#903528}
+.transfer code,.filelist code {background:none;padding:0}
+.transfer code {display:block;user-select:all;white-space:pre-wrap}
+.steps pre {padding:14px 18px;background:var(--ink);color:var(--paper);font:16px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.steps pre code {background:none;padding:0}
+.setup kbd {background:#fffaf0;border:1px solid #13142177;border-bottom-width:2px;padding:1px 5px;font:700 .88em monospace}
+.shortcut a {font-weight:700;text-decoration-thickness:2px;text-decoration-color:var(--rust);text-underline-offset:4px}
+.steps li:target:before {background:var(--rust);color:white}
+@media(max-width:800px){
+ .clean,.transfer,.filelist,.steps pre {padding-inline:12px}
+ .clean summary {font-size:17px}
+ .steps pre {font-size:14px}
+ .notes {padding:20px}
+}
+.stepIndex {background:var(--ink);color:var(--paper);padding:0 18px;margin:0 0 24px;max-width:78ch}
+.stepIndex summary {font-size:17px;padding:12px 0;color:var(--gold)}
+.stepIndex summary:after {color:inherit;font-size:21px}
+.stepIndex a {display:flex;align-items:baseline;gap:12px;font-size:15px;line-height:1.35;padding:12px 0;border-top:1px solid #fff3;text-decoration:none}
+.stepIndex a span {flex:none;white-space:nowrap;font:700 14px monospace;color:var(--gold)}
+#setup .stepIndex a:hover {color:var(--gold);text-decoration:underline}
+@media(min-width:1050px) {
+  .stepFrame {display:grid;grid-template-columns:minmax(0,1fr) 28%;gap:5%;align-items:start}
+  .stepIndex {position:sticky;top:100px;max-height:calc(100vh - 130px);overflow:auto;grid-column:2;grid-row:1;box-shadow:4px 4px var(--gold);padding:6px 20px}
+  .stepFrame .steps {grid-column:1;grid-row:1}
+}
+
+/* Navigation, server choices and support */
+.bar a {white-space:nowrap}
+@media(min-width:801px) and (max-width:1180px){
+  .bar.wrap {width:94%}
+  .bar .brand {font-size:19px;gap:6px}
+  .bar .brand img {width:54px;height:54px}
+  .bar nav {gap:clamp(12px,1.5vw,19px)}
+  .bar nav a {font-size:14px;letter-spacing:.35px}
+  .bar .btn {padding:0 12px;font-size:14px;gap:6px}
+}
+@media(min-width:801px) and (max-width:950px){
+  .bar .btn {font-size:0;gap:0;letter-spacing:0;padding:0 13px}
+  .bar .btn .icon {width:23px;height:23px}
+}
+.option[data-mode="rented"],.option[data-host="other"] {grid-column:1/-1}
+.option[data-mode="rented"] {border-left:7px solid var(--rust)}
+.option .partnerNames {font-weight:700;color:#823024}
+.option.partner {background:var(--ink);color:var(--paper)}
+.option.partner:after {color:var(--gold)}
+.option.partner:hover,.option.partner:focus-visible {background:#292c44}
+.option .partnerTag {display:inline-block;margin:0 0 12px;background:var(--gold);color:var(--ink);transform:skewX(-7deg);text-transform:uppercase;letter-spacing:.65px;padding:4px 8px;font:700 13px Oswald,sans-serif}
+.notes .helpLink {margin:14px 0 0}
+.report {padding-block:46px 70px}
+.reportGrid {display:grid;grid-template-columns:1.55fr 1fr;gap:6%;align-items:start}
+.reportGrid > * {min-width:0}
+.reportGrid p {margin-bottom:16px}
+.report label {display:block;margin:24px 0 10px;font:700 22px/1.3 Oswald,sans-serif}
+.report textarea {display:block;width:100%;border:2px solid var(--ink);border-radius:0;padding:16px;box-shadow:4px 4px var(--ink);font:16px/1.55 monospace;resize:vertical;color:var(--ink);background:#fffaf0}
+.report textarea:focus-visible {outline:3px solid #3997ff;outline-offset:3px}
+.report .actions {margin-top:16px;flex-wrap:wrap}
+.report .actions a {background:var(--ink);color:var(--paper)}
+.report .actions a:hover {color:var(--gold)}
+.report .notes hr {border:0;border-top:1px solid #ffffff50;margin:24px 0}
+.report .notes code {color:var(--gold)}
+#reportHint,#copyStatus {font-size:15px;margin-top:12px}
+#copyStatus {font-weight:bold}
+.helpBanner .gameArt {object-position:35% 12%}
+@media(max-width:800px){
+ .reportGrid {grid-template-columns:1fr;gap:18px}
+ .report {padding:30px 0 20px}
+ .report textarea {font-size:16px;padding:10px;min-height:20em}
+ .report .actions {gap:10px}
+ .report .actions .btn {font-size:14px;padding-inline:14px}
+}

@@ -1,0 +1,42 @@
+# The order here determines the order of the wizard choices.
+modes:
+  - id: solo
+    title: Singleplayer
+    hint: Start a new sandbox on your PC.
+  - id: join
+    title: Multiplayer client
+    hint: Join a server someone else runs.
+  - id: coop
+    title: Self-hosted co-op
+    hint: Use Host from the game menu.
+  - id: server
+    title: Dedicated server
+    hint: Run your own server on Windows or Linux.
+    question: Which OS runs your server?
+  - id: rented
+    title: Rent a server
+    hint: Set up Sophie with a third-party host.
+    question: Which hosting provider do you use?
+hosts:
+  - id: windows
+    mode: server
+    title: Windows
+    hint: Run the server on a Windows machine.
+  - id: linux
+    mode: server
+    title: Linux
+    hint: Run the server under a Linux user.
+  - id: bisect
+    mode: rented
+    partner: true
+    title: BisectHosting
+    hint: Choose a RAM plan and install the preset through Files.
+  - id: broccoli
+    mode: rented
+    partner: true
+    title: Indifferent Broccoli
+    hint: Choose your player slots and install the preset in File Manager.
+  - id: other
+    mode: rented
+    title: Other hosting provider
+    hint: Use your host’s control panel or SFTP.
