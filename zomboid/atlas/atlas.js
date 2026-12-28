@@ -165,23 +165,92 @@ function paintLabels(c,a,b,full){
  }
 }
 function rank(t){return ['custom','town','forest','water','place','building'].indexOf(t[3]||'town')}
-let overview;
-function woods(c,a,b,u,v,q){
- c.fillStyle=c.strokeStyle=palette.wood;c.lineWidth=.48/q;c.lineJoin='round';
- for(const item of forestCells){
-  const [i,j,path]=item;
-  if(i>u+4||i+304<a||j>v+4||j+304<b)continue;
-  const p=item[3]??(item[3]=new Path2D(path));
-  c.save();c.translate(i,j);c.fill(p,'evenodd');c.stroke(p);c.restore()
+// The same drawing order and mod masks apply to both the overview and close-ups.
+// Only background work yields. A foreground frame always finishes in one pass.
+function* geography(c,a,b,u,v,scale,d,trees,building=false){
+ const cover=$('woods').checked;
+ c.lineJoin=c.lineCap='round';
+ const active=layers.filter(l=>l.visible);
+ for(const l of active){
+  if(l===layers[0]&&cover&&trees){
+   c.fillStyle=c.strokeStyle=palette.wood;c.lineWidth=.48/(scale*d);
+   let count=0;
+   for(const item of forestCells){
+    const [i,j,path]=item;
+    if(i>u+4||i+304<a||j>v+4||j+304<b)continue;
+    const p=item[3]??new Path2D(path);
+    if(!building)item[3]=p;
+    c.save();c.translate(i,j);c.fill(p,'evenodd');c.stroke(p);c.restore();
+    if(building&&++count%8===0)yield
+   }
+  }
+  if(l.mask){
+   c.fillStyle=palette.land;c.beginPath();
+   for(const [i,j,r,t] of l.areas)c.rect(i,j,r,t);
+   c.fill()
+  }
+  for(let n=0;n<l.rows.length;n++){
+   if(building&&n%128===0)yield;
+   const [k,line,,p,x0,y0,x1,y1]=l.rows[n];
+   if(k==='wood'&&!cover)continue;
+   if(x0>u+6||x1<a-6||y0>v+6||y1<b-6)continue;
+   c.fillStyle=c.strokeStyle=palette[k];
+   if(!line)c.fill(p,'evenodd');
+   c.lineWidth=line?(k==='trail'?3:6):(order.indexOf(k)<=8?.52:.11)/scale;
+   c.stroke(p)
+  }
  }
 }
-function forestLayer(c,a,b,u,v,d){
- if(z*d>.15){woods(c,a,b,u,v,z*d);return}
- if(!overview){
-  overview=document.createElement('canvas');overview.width=W/6;overview.height=H/6;
-  let t=overview.getContext('2d');t.scale(1/6,1/6);woods(t,0,0,W,H,1/6)
+
+// One bounded canvas replaces the old forest-only overview. Include outlying mods.
+let overview;
+function scheduleSlice(work){
+ if(window.requestIdleCallback)window.requestIdleCallback(work,{timeout:80});
+ else setTimeout(work,16)
+}
+function prepareOverview(){
+ const key=[$('woods').checked,...layers.map(l=>l.visible)].join();
+ if(overview?.key===key)return overview;
+ if(overview?.canvas)overview.canvas.width=0;
+ const [left,top,right,bottom]=extent(),width=right-left,height=bottom-top;
+ // About 13 MiB of raw pixels on phones and lower-memory devices, 34 MiB otherwise.
+ const small=navigator.deviceMemory<=4||Math.min(screen.width,screen.height)<600;
+ const limit=small?2048:3328;
+ const scale=Math.min(1/6,limit/Math.max(width,height));
+ const job=overview={key,ready:false,left,top,scale};
+ scheduleSlice(()=>buildOverview(job,right,bottom));
+ return job
+}
+function buildOverview(job,right,bottom){
+ if(overview!==job)return;
+ const {left,top,scale}=job;
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.ceil((right-left)*scale);canvas.height=Math.ceil((bottom-top)*scale);
+ const ctx=canvas.getContext('2d',{alpha:false});
+ function fallback(){
+  if(overview!==job)return;
+  job.ready=false;job.canvas=null;job.scale=0;update()
  }
- c.drawImage(overview,0,0,W,H)
+ if(!ctx)return fallback();
+ job.canvas=canvas;
+ canvas.oncontextlost=fallback;
+ ctx.fillStyle=palette.land;ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.scale(scale,scale);ctx.translate(-left,-top);
+ const work=geography(ctx,left,top,right,bottom,scale,1,true,true);
+ function step(deadline){
+  if(overview!==job||!job.canvas)return;
+  // Hand control back to the browser between short batches, even on a timeout.
+  const end=performance.now()+6;
+  do{
+   if(work.next().done){
+    job.ready=true;
+    if(z<=previewLimit(job))update();
+    return
+   }
+  }while(performance.now()<end&&(!deadline||deadline.timeRemaining()>1));
+  scheduleSlice(step)
+ }
+ scheduleSlice(step);
 }
 
 towns.splice(0,towns.length,...townText(annotations));
@@ -213,20 +282,26 @@ function refreshMenu(){
 }
 refreshMenu();
 function extent(){return layers.filter(l=>l.visible).reduce((a,l)=>[Math.min(a[0],l.x0),Math.min(a[1],l.y0),Math.max(a[2],l.x1),Math.max(a[3],l.y1)],[0,0,W,H])}
+// Temporarily allow a scaled preview during gestures. Restore detail after settling.
+let moving=false,settle;
+function previewLimit(job){
+ return job.scale*(moving?2.25:1/Math.min(2,devicePixelRatio))
+}
 function render(c,d,full=false){
  c.textAlign='left';
  c.setTransform(d,0,0,d,0,0);c.fillStyle=palette.land;c.fillRect(0,0,w,h);
- let a=x-w/(2*z),b=y-h/(2*z),u=a+w/z,v=b+h/z;
- c.save();c.scale(z,z);c.translate(-a,-b);c.lineJoin='round';c.lineCap='round';
- for(let l of layers)if(l.visible){
- if(l===layers[0]&&$('woods').checked)forestLayer(c,a,b,u,v,d);
- if(l.mask){c.fillStyle=palette.land;c.beginPath();for(let [i,j,r,t] of l.areas)c.rect(i,j,r,t);c.fill()}
- for(let [k,line,rs,p,x0,y0,x1,y1] of l.rows){
- if(k==='wood'&&!$('woods').checked)continue;
- if(x0>u+6||x1<a-6||y0>v+6||y1<b-6)continue;
- c.fillStyle=c.strokeStyle=palette[k];if(!line)c.fill(p,'evenodd');
- c.lineWidth=line?(k==='trail'?3:6):(order.indexOf(k)<=8?.52:.11)/z;c.stroke(p)
- }}
+ const a=x-w/(2*z),b=y-h/(2*z),u=a+w/z,v=b+h/z;
+ const job=prepareOverview();
+ c.save();c.scale(z,z);c.translate(-a,-b);
+ const preview=z<=previewLimit(job);
+ if(preview&&job.ready){
+  if(!moving&&z*d<job.scale/2)c.imageSmoothingQuality='medium';
+  c.drawImage(job.canvas,job.left,job.top,job.canvas.width/job.scale,job.canvas.height/job.scale)
+ }else{
+  // On a cold overview, show the roads and buildings immediately. Dense forest
+  // cells arrive with the finished preview instead of blocking the first frame.
+  geography(c,a,b,u,v,z,d,!preview).next()
+ }
  c.restore();
  if($('cells').checked){
  let step=256;c.fillStyle='#153729a6';c.strokeStyle='#15372944';c.lineWidth=1;c.font='11px monospace';c.beginPath();
@@ -239,12 +314,21 @@ function render(c,d,full=false){
 function pos(X=w/2,Y=h/2){let i=Math.floor(x+(X-w/2)/z),j=Math.floor(y+(Y-h/2)/z);$('coord').textContent='X '+i+'   Y '+j+'  ·  Cell '+Math.floor(i/256)+', '+Math.floor(j/256)}
 function update(){
  cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+ if(!w||!h)return;
+ const d=Math.min(moving?1:2,devicePixelRatio);
+ const width=Math.round(w*d),height=Math.round(h*d);
+ if(map.width!==width)map.width=width;
+ if(map.height!==height)map.height=height;
  render(map.getContext('2d'),map.width/w);pos();
  let n=10**Math.floor(Math.log10(145/z));if(n*5*z<=145)n*=5;else if(n*2.5*z<=145)n*=2.5;else if(n*2*z<=145)n*=2;
  $('scale').textContent=n+' sq';$('scale').style.width=(n*z)+'px'
  })
 }
-function resize(){w=map.clientWidth;h=map.clientHeight;let d=Math.min(2,devicePixelRatio);map.width=w*d;map.height=h*d;update()}
+function resize(){w=map.clientWidth;h=map.clientHeight;update()}
+function motion(){
+ moving=true;clearTimeout(settle);
+ settle=setTimeout(()=>{moving=false;update()},150)
+}
 function go(i,j,q){x=i;y=j;z=Math.min(40,Math.max(.003,q));$('focus').hidden=true;update()}
 function fit([a,b,u,v]){go((a+u)/2,(b+v)/2,.91*Math.min(w/Math.max(1,u-a),h/Math.max(1,v-b)))}
 function zoom(f,i=w/2,j=h/2){let q=Math.min(40,Math.max(.003,z*f));go(x+(i-w/2)*(1/z-1/q),y+(j-h/2)*(1/z-1/q),q)}
@@ -260,16 +344,16 @@ $('where').onchange=e=>{let t=destinations[e.target.value];if(t){let k=t[3]||'to
 $('all').onclick=()=>{fit(extent());closeAll()};$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
 $('grid').onclick=()=>$('cells').click();$('base').onchange=()=>{layers[0].visible=$('base').checked;refreshMenu();update()};for(let id of ['town','cells','nature','woods','poi','roads'])$(id).onchange=update;
 $('loc').onsubmit=e=>{e.preventDefault();go(+$('xx').value,+$('yy').value,3);closeAll();$('focus').hidden=false;clearTimeout(cross);cross=setTimeout(()=>$('focus').hidden=true,3500)};
-map.onwheel=e=>{e.preventDefault();px=e.offsetX;py=e.offsetY;zoom(Math.exp(-Math.max(-450,Math.min(450,e.deltaY*(e.deltaMode?20:1)))*.002),e.offsetX,e.offsetY)};
+map.onwheel=e=>{e.preventDefault();motion();px=e.offsetX;py=e.offsetY;zoom(Math.exp(-Math.max(-450,Math.min(450,e.deltaY*(e.deltaMode?20:1)))*.002),e.offsetX,e.offsetY)};
 let fingers=new Map();
 map.onpointerdown=e=>{closeAll();map.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.offsetX,e.offsetY])};
-map.onpointermove=e=>{px=e.offsetX;py=e.offsetY;pos();let prev=fingers.get(e.pointerId);if(!prev)return;
+map.onpointermove=e=>{px=e.offsetX;py=e.offsetY;pos();let prev=fingers.get(e.pointerId);if(!prev)return;motion();
  if(fingers.size===1)go(x-(px-prev[0])/z,y-(py-prev[1])/z,z);
  else {let [i,j]=[...fingers].find(t=>t[0]!==e.pointerId)[1];zoom(Math.hypot(i-px,j-py)/Math.max(1,Math.hypot(i-prev[0],j-prev[1])),i,j)}
  fingers.set(e.pointerId,[px,py])};
 map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>fingers.delete(e.pointerId);
 map.onpointerleave=()=>{px=py=undefined;pos()};
-window.onkeydown=e=>{if(e.key==='Escape'&&!$('panel').hidden){closeAll();$('layers').focus();return}if(e.ctrlKey||e.metaKey||!$('panel').hidden)return;if(['INPUT','SELECT'].includes(e.target.tagName))return;let k=e.key;if(k==='Home')fit(extent());if(k==='+'||k==='=')zoom(1.5);if(k==='-')zoom(1/1.5);if(k.startsWith('Arrow'))go(x+((k==='ArrowRight')-(k==='ArrowLeft'))*80/z,y+((k==='ArrowDown')-(k==='ArrowUp'))*80/z,z)};
+window.onkeydown=e=>{if(e.key==='Escape'&&!$('panel').hidden){closeAll();$('layers').focus();return}if(e.ctrlKey||e.metaKey||!$('panel').hidden)return;if(['INPUT','SELECT'].includes(e.target.tagName))return;let k=e.key;if(e.repeat&&(k.startsWith('Arrow')||['+','=','-'].includes(k)))motion();if(k==='Home')fit(extent());if(k==='+'||k==='=')zoom(1.5);if(k==='-')zoom(1/1.5);if(k.startsWith('Arrow'))go(x+((k==='ArrowRight')-(k==='ArrowLeft'))*80/z,y+((k==='ArrowDown')-(k==='ArrowUp'))*80/z,z)};
 window.onresize=resize;resize();go(10754,9926,Math.min(w/1530,h/1270));
 function notice(msg){$('note').textContent=msg;$('note').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('note').hidden=true,5500)}
 function refresh(){refreshMenu();update()}
