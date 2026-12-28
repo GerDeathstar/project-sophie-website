@@ -92,3 +92,11 @@ The step index uses each numbered item’s first strong heading. Keep those head
 The Linux guide assumes manual file placement. It reads the profile name from the player, so routine preset renames require no code change. The wizard only displays instructions. It cannot change local files or server settings.
 
 Before publishing changes, check affiliate terms and verify both Drive links while signed out. Test a new preset on a fresh save and make sure the archive layout still matches the guide.
+
+## Search and missing pages
+
+Jekyll builds `/sitemap.xml` from HTML pages and links to it from `/robots.txt`. Add new pages with Jekyll front matter and use a single clean URL per page. Wizard choices and Atlas coordinates share their main page URL in the sitemap.
+
+Set `sitemap: false` in a page’s front matter to omit it from the sitemap. Set `noindex: true` to omit it and add a noindex directive with the default layout. Neither option restricts access.
+
+GitHub Pages serves `404.html` for missing URLs. Keep its asset paths and navigation links rooted at `/` so they work from nested paths.
