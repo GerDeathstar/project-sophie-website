@@ -26,7 +26,27 @@ layout: null
   </header>
   <main>
     <canvas id="map" tabindex="0" aria-label="World map. Pan with arrows, zoom with plus or minus, Home to fit."></canvas>
-    <div class="box nav row"><select id="where" aria-label="Jump to location"><option value="">Jump to…</option></select><button id="all">Full map</button></div>
+    <div class="box nav row">
+      <button id="jump" aria-expanded="false" aria-controls="finder">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg>
+        Jump to… <svg aria-hidden="true" width="11" height="7" viewBox="0 0 11 7"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <section class="box" id="finder" aria-label="Find a location" hidden>
+        <div class="row findText">
+          <input id="where" type="search" role="combobox" aria-label="Search locations" aria-controls="locations" aria-autocomplete="list" aria-expanded="true" autocomplete="off" spellcheck="false" placeholder="Search locations…" enterkeyhint="go">
+          <button id="dismissFinder" aria-label="Close location search">×</button>
+        </div>
+        <div id="filters" role="group" aria-label="Map origin">
+          <button data-origin="all" aria-pressed="true">All</button>
+          <button data-origin="vanilla" aria-pressed="false">Vanilla</button>
+          <button data-origin="modded" aria-pressed="false">Modded</button>
+        </div>
+        <select id="category" aria-label="Location type"></select>
+        <div id="matches" role="status"></div>
+        <div id="locations" role="listbox" aria-label="Locations"></div>
+      </section>
+      <button id="all">Full map</button>
+    </div>
     <div class="box zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="grid" title="Toggle 256-square grid" aria-label="Toggle grid">⊞</button><button id="screen" hidden aria-label="Fullscreen" title="Fullscreen">⛶</button></div>
     <footer><span id="scale"></span><span class="by">Project Zomboid · Map data © The Indie Stone</span><span id="coord"></span>
     </footer>
