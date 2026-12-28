@@ -57,7 +57,13 @@ When the campaign ends, set `discord_conversion: ""` and publish. This stops the
 | World Map feature on both pages | _includes/atlas.html |
 | Atlas | zomboid/atlas/ |
 
-The Atlas keeps its fullscreen interface. The map data and renderer are unchanged. When replacing world.js, increment its ?v= value in zomboid/atlas/index.html and check the map credits. The West Point teaser is a static SVG and does not download the full map. CSS and interface scripts get a new cache key at build time.
+### Atlas updates
+
+When replacing `world.js`, increment its `?v=` value in `zomboid/atlas/index.html` and check the map credits. CSS and interface scripts get a new cache key at build time. The West Point teaser is a static SVG and does not download the full map.
+
+The browser builds the overview in memory during idle time. No tiles or image exports are needed. Changing the vanilla world, forest cover or map mods rebuilds it. On a fresh overview, dense forests can appear a moment after the roads. Labels, mod highlights and the grid are drawn separately. The Atlas restores normal resolution 150 ms after movement stops.
+
+After updating the map, try **Full map**, toggle a mod and forest cover, then zoom into a town. Check that the right roads and buildings appear, street names return at close range and a shared link opens at the same spot.
 
 ## Direct support links
 
