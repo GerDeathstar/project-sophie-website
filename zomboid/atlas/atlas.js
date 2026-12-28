@@ -29,7 +29,6 @@ function townText(s){
  }
  return out
 }
-const keys={town:'Towns',place:'Places',building:'Buildings',water:'Water',forest:'Forests',custom:'Custom'};
 const tints={town:'#203e32',place:'#55452e',building:'#433c36',water:'#205e72',forest:'#345633',custom:'#8a4023'};
 function showLabel(kind){return kind==='town'||kind==='custom'?$('town').checked:kind==='forest'||kind==='water'?$('nature').checked:$('poi').checked}
 function displayName(t){return t[0].replaceAll('\n',' ')}
@@ -255,7 +254,6 @@ function buildOverview(job,right,bottom){
 
 towns.splice(0,towns.length,...townText(annotations));
 prepare('Vanilla',original,towns).streets=streets;
-let destinations=[];
 function visibleLabels(){
  const used=new Set(),out=[],blocked=[];
  for(const l of [...layers].reverse()){
@@ -269,18 +267,138 @@ function visibleLabels(){
  }
  return out
 }
-function refreshMenu(){
- destinations=[];$('where').options.length=1;
- let all=visibleLabels(),names=new Set();
- for(const [kind,title] of Object.entries(keys)){
-  const g=document.createElement('optgroup');g.label=title;
-  for(const t of all.filter(t=>(t[3]||'town')===kind).sort((a,b)=>a[0].localeCompare(b[0]))){
-   let n=displayName(t);if(names.has(n))continue;names.add(n);g.append(new Option(n,String(destinations.length)));destinations.push(t)
+// Build destinations only when the picker is open. The map can label a river
+// more than once, but it should have just one entry here.
+function setupFinder(){
+ const jump=$('jump'),panel=$('finder'),input=$('where'),list=$('locations');
+ const filters=$('filters'),category=$('category'),status=$('matches');
+ const titles=new Map([
+  ['town','Towns & Cities'],['place','Points of Interest'],['building','Buildings'],
+  ['water','Lakes & Rivers'],['forest','Forests'],['custom','Custom']
+ ]);
+ const normalize=s=>s.toLowerCase().replace(/['’.-]/g,'').trim();
+ let origin='all',results=[],selected=-1;
+
+ function refresh(){
+  if(panel.hidden)return;
+  const mods=new Map();
+  for(const layer of layers.slice(1)){
+   if(layer.visible)for(const label of layer.labels)mods.set(label,layer.name)
   }
-  if(g.children.length)$('where').append(g)
+  const groups=new Map(),seen=new Set(),words=normalize(input.value).split(/\s+/);
+  for(const label of visibleLabels()){
+   const name=displayName(label),kind=label[3]||'town',mod=mods.get(label);
+   const key=normalize(name);
+   if(seen.has(key))continue;
+   seen.add(key);
+   if(!groups.has(kind))groups.set(kind,[]);
+   if(!titles.has(kind))titles.set(kind,kind);
+   const source=mod?'modded':'vanilla';
+   if(origin!=='all'&&origin!==source)continue;
+   const text=normalize([name,titles.get(kind),mod,source].join(' '));
+   if(words.every(word=>text.includes(word)))groups.get(kind).push({name,label,mod})
+  }
+
+  // Count matches before applying the type so switching origin never silently
+  // resets the user's category, even if the combination has no results.
+  const type=groups.has(category.value)?category.value:'';
+  const total=Array.from(groups.values()).reduce((sum,items)=>sum+items.length,0);
+  const options=[new Option('All locations ('+total+')','')];
+  const fragment=document.createDocumentFragment();
+  results=[];selected=-1;input.removeAttribute('aria-activedescendant');
+  for(const [kind,title] of titles){
+   const items=groups.get(kind);
+   if(!items)continue;
+   options.push(new Option(title+' ('+items.length+')',kind));
+   if(!items.length||(type&&type!==kind))continue;
+   const group=document.createElement('div'),heading=document.createElement('div');
+   group.setAttribute('role','group');group.setAttribute('aria-label',title);
+   const count=document.createElement('span');count.textContent=items.length;
+   heading.textContent=title;heading.setAttribute('aria-hidden','true');heading.append(count);
+   if(!type)group.append(heading);
+   for(const {name,label,mod} of items.sort((a,b)=>a.name.localeCompare(b.name))){
+    const item=document.createElement('div');
+    item.textContent=name;item.setAttribute('role','option');item.setAttribute('aria-selected','false');
+    item.dataset.index=results.length;item.id='destination-'+results.length;
+    if(mod){
+     const tag=document.createElement('small');tag.textContent='MOD';tag.title=mod;
+     item.setAttribute('aria-label',name+', map mod, '+mod);item.append(tag)
+    }
+    results.push(label);group.append(item)
+   }
+   fragment.append(group)
+  }
+  category.replaceChildren(...options);category.value=type;
+  list.replaceChildren(fragment);list.scrollTop=0;
+  status.classList.toggle('quiet',!!results.length);
+  status.textContent=results.length?results.length+(results.length===1?' location':' locations'):
+   seen.size?'No matches. Try another name or filter.':'Enable a map in Layers to see locations.';
+  if(input.value.trim()&&results.length)activate(0)
  }
+ function activate(i){
+  if(!results.length)return;
+  if(selected>=0)$('destination-'+selected).setAttribute('aria-selected','false');
+  selected=(i+results.length)%results.length;
+  const item=$('destination-'+selected);
+  item.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',item.id);
+  if(!selected)list.scrollTop=0;
+  else item.scrollIntoView({block:'nearest'})
+ }
+ function dismiss(){
+  panel.hidden=true;jump.setAttribute('aria-expanded','false');
+  input.removeAttribute('aria-activedescendant')
+ }
+ function choose(i){
+  const t=results[i];if(!t)return;
+  const kind=t[3]||'town';
+  $(kind==='town'||kind==='custom'?'town':kind==='forest'||kind==='water'?'nature':'poi').checked=true;
+  dismiss();go(t[1],t[2],Math.max(.7,Math.min(w/800,h/610)));
+  mark();map.focus({preventScroll:true})
+ }
+ function setOrigin(value){
+  origin=value;
+  for(const btn of filters.children)btn.setAttribute('aria-pressed',String(btn.dataset.origin===origin));
+  refresh()
+ }
+ jump.onclick=()=>{
+  if(!panel.hidden){dismiss();return}
+  closeAll();input.value='';category.value='';
+  panel.hidden=false;jump.setAttribute('aria-expanded','true');
+  setOrigin('all');
+  if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
+ };
+ $('dismissFinder').onclick=()=>{dismiss();jump.focus()};
+ filters.onclick=e=>{if(e.target.dataset.origin)setOrigin(e.target.dataset.origin)};
+ category.onchange=refresh;
+ input.oninput=refresh;
+ panel.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){
+   e.preventDefault();dismiss();jump.focus();return
+  }
+  if(e.target===category)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();input.focus({preventScroll:true});
+   activate(e.key==='ArrowDown'?selected+1:selected<0?results.length-1:selected-1)
+  }else if(e.key==='Enter'&&e.target===input){
+   e.preventDefault();choose(Math.max(0,selected))
+  }
+ };
+ list.onclick=e=>{const option=e.target.closest('[role=option]');if(option)choose(+option.dataset.index)};
+ for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+  if(!panel.hidden&&!panel.contains(e.target)&&!jump.contains(e.target))dismiss()
+ });
+ if(window.visualViewport){
+  const adjust=()=>{
+   const height=window.visualViewport.height;
+   panel.style.setProperty('--usable',height+'px');
+   panel.classList.toggle('compact',height<=460)
+  };
+  window.visualViewport.addEventListener('resize',adjust);adjust()
+ }
+ return {refresh,dismiss}
 }
-refreshMenu();
+const finder=setupFinder();
 function extent(){return layers.filter(l=>l.visible).reduce((a,l)=>[Math.min(a[0],l.x0),Math.min(a[1],l.y0),Math.max(a[2],l.x1),Math.max(a[3],l.y1)],[0,0,W,H])}
 // Temporarily allow a scaled preview during gestures. Restore detail after settling.
 let moving=false,settle;
@@ -333,16 +451,15 @@ function go(i,j,q){x=i;y=j;z=Math.min(40,Math.max(.003,q));$('focus').hidden=tru
 function fit([a,b,u,v]){go((a+u)/2,(b+v)/2,.91*Math.min(w/Math.max(1,u-a),h/Math.max(1,v-b)))}
 function zoom(f,i=w/2,j=h/2){let q=Math.min(40,Math.max(.003,z*f));go(x+(i-w/2)*(1/z-1/q),y+(j-h/2)*(1/z-1/q),q)}
 
-function closeAll(){$('panel').hidden=true;$('layers').setAttribute('aria-expanded','false')}
+function closeAll(){finder.dismiss();$('panel').hidden=true;$('layers').setAttribute('aria-expanded','false')}
 $('layers').onclick=()=>{
  if(!$('panel').hidden)return closeAll();
  $('panel').hidden=false;$('layers').setAttribute('aria-expanded','true');
  $('panel').scrollTop=0;document.querySelector('.close').focus()
 };
 document.querySelector('.close').onclick=()=>{closeAll();$('layers').focus()};
-$('where').onchange=e=>{let t=destinations[e.target.value];if(t){let k=t[3]||'town';$(k==='town'||k==='custom'?'town':k==='forest'||k==='water'?'nature':'poi').checked=true;go(t[1],t[2],Math.max(.7,Math.min(w/800,h/610)))}e.target.value='';closeAll()};
 $('all').onclick=()=>{fit(extent());closeAll()};$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
-$('grid').onclick=()=>$('cells').click();$('base').onchange=()=>{layers[0].visible=$('base').checked;refreshMenu();update()};for(let id of ['town','cells','nature','woods','poi','roads'])$(id).onchange=update;
+$('grid').onclick=()=>$('cells').click();$('base').onchange=()=>{layers[0].visible=$('base').checked;finder.refresh();update()};for(let id of ['town','cells','nature','woods','poi','roads'])$(id).onchange=update;
 $('loc').onsubmit=e=>{e.preventDefault();go(+$('xx').value,+$('yy').value,3);closeAll();$('focus').hidden=false;clearTimeout(cross);cross=setTimeout(()=>$('focus').hidden=true,3500)};
 map.onwheel=e=>{e.preventDefault();motion();px=e.offsetX;py=e.offsetY;zoom(Math.exp(-Math.max(-450,Math.min(450,e.deltaY*(e.deltaMode?20:1)))*.002),e.offsetX,e.offsetY)};
 let fingers=new Map();
@@ -353,10 +470,10 @@ map.onpointermove=e=>{px=e.offsetX;py=e.offsetY;pos();let prev=fingers.get(e.poi
  fingers.set(e.pointerId,[px,py])};
 map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>fingers.delete(e.pointerId);
 map.onpointerleave=()=>{px=py=undefined;pos()};
-window.onkeydown=e=>{if(e.key==='Escape'&&!$('panel').hidden){closeAll();$('layers').focus();return}if(e.ctrlKey||e.metaKey||!$('panel').hidden)return;if(['INPUT','SELECT'].includes(e.target.tagName))return;let k=e.key;if(e.repeat&&(k.startsWith('Arrow')||['+','=','-'].includes(k)))motion();if(k==='Home')fit(extent());if(k==='+'||k==='=')zoom(1.5);if(k==='-')zoom(1/1.5);if(k.startsWith('Arrow'))go(x+((k==='ArrowRight')-(k==='ArrowLeft'))*80/z,y+((k==='ArrowDown')-(k==='ArrowUp'))*80/z,z)};
+window.onkeydown=e=>{if(e.key==='Escape'&&!$('panel').hidden){closeAll();$('layers').focus();return}if(e.defaultPrevented||e.ctrlKey||e.metaKey||!$('panel').hidden||!$('finder').hidden)return;if(['INPUT','SELECT'].includes(e.target.tagName))return;let k=e.key;if(e.repeat&&(k.startsWith('Arrow')||['+','=','-'].includes(k)))motion();if(k==='Home')fit(extent());if(k==='+'||k==='=')zoom(1.5);if(k==='-')zoom(1/1.5);if(k.startsWith('Arrow'))go(x+((k==='ArrowRight')-(k==='ArrowLeft'))*80/z,y+((k==='ArrowDown')-(k==='ArrowUp'))*80/z,z)};
 window.onresize=resize;resize();go(10754,9926,Math.min(w/1530,h/1270));
 function notice(msg){$('note').textContent=msg;$('note').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('note').hidden=true,5500)}
-function refresh(){refreshMenu();update()}
+function refresh(){finder.refresh();update()}
 function addLayer({name,rows,labels,cells=[],mask=cells.length>0,visible=true,size=0,areas=cells.map(([i,j])=>[i*256,j*256,256,256]),streets=[],legacy=false},focus=true){
  let l=prepare(name,rows,labels);Object.assign(l,{cells,mask,visible,size,areas,streets,legacy});
  if(!rows.length){
@@ -378,7 +495,7 @@ if(snapshot.layers){
  for(let id of ['woods','nature','poi','roads'])$(id).checked=snapshot[id]??true;
  for(const l of snapshot.layers)addLayer(l,false);
  $('base').checked=layers[0].visible=snapshot.base;$('town').checked=snapshot.town;$('cells').checked=snapshot.grid;
- if(snapshot.initial){const start=destinations.find(t=>t[0]==='West Point');if(start)go(start[1],start[2],Math.max(1,Math.min(w/800,h/610)));else fit(extent())}else go(...snapshot.camera);refresh()
+ if(snapshot.initial){const start=visibleLabels().find(t=>t[0]==='West Point');if(start)go(start[1],start[2],Math.max(1,Math.min(w/800,h/610)));else fit(extent())}else go(...snapshot.camera);refresh()
 }
 for(const [key,label] of Object.entries({Residential:'Residential',RetailAndCommercial:'Shops & offices',Industrial:'Industrial',CommunityServices:'Public services',RestaurantsAndEntertainment:'Food & leisure',Hospitality:'Hospitality',Medical:'Medical',yes:'Other buildings'})){
  const item=document.createElement('span'),chip=document.createElement('i');
