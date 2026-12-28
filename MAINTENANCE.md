@@ -20,6 +20,14 @@ Open **_data/sophie.yml** on GitHub, click the pencil, edit the relevant values 
 - **community**, **discord**, **logo**, **icon** and **hero** are shared. Artwork filenames are case-sensitive and live under assets/art/.
 - Steam and Google Drive are external links. The site does not read them at runtime. Confirm that downloads are available to signed-out players when changing links.
 
+## Discord conversions
+
+The shared analytics include uses the existing Google Tag Manager container on the live domain. Visitors who choose **Allow both** enable Google Ads measurement. Previous analytics consent stays analytics-only. Use **Analytics settings** to change the choice.
+
+Each Discord link click sends the conversion from `discord_conversion` in `_data/sophie.yml`. The €1 value is a reporting weight. A click does not confirm that someone joined the server. Avoid adding another tag for the same action in GTM or importing the same click from GA4.
+
+When the campaign ends, set `discord_conversion: ""` and publish. This stops the click events and restores the analytics-only prompt. Leave `gtm_id` in place to keep GA4 running.
+
 ## Where things live
 
 | Change | Edit |

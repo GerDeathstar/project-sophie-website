@@ -19,3 +19,8 @@
   font:700 15px/1.2 Oswald,sans-serif;text-transform:uppercase;cursor:pointer
 }
 #analytics-choice button:hover {background:#ffe195}
+@media (max-width: 430px) {
+  #analytics-choice {padding:12px;font-size:14px}
+  #analytics-choice div {gap:6px}
+  #analytics-choice button {font-size:14px;padding:4px}
+}
