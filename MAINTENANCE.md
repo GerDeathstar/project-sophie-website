@@ -20,13 +20,15 @@ Open **_data/sophie.yml** on GitHub, click the pencil, edit the relevant values 
 - **community**, **discord**, **logo**, **icon** and **hero** are shared. Artwork filenames are case-sensitive and live under assets/art/.
 - Steam and Google Drive are external links. The site does not read them at runtime. Confirm that downloads are available to signed-out players when changing links.
 
-## Discord conversions
+## Cookie settings and Discord conversions
 
-The shared analytics include uses the existing Google Tag Manager container on the live domain. Visitors who choose **Allow both** enable Google Ads measurement. Previous analytics consent stays analytics-only. Use **Analytics settings** to change the choice.
+The shared banner lives in `_includes/analytics.html`, with styling in `assets/css/analytics.css` and the portrait in `assets/art/sophie-cookie.webp`. Open **Cookie settings** in the footer or the Atlas layers panel to review or withdraw consent. Changes under **Customise** take effect after **Save choices**. Saved Analytics-only choices stay Analytics-only.
 
-Each Discord link click sends the conversion from `discord_conversion` in `_data/sophie.yml`. The €1 value is a reporting weight. A click does not confirm that someone joined the server. Avoid adding another tag for the same action in GTM or importing the same click from GA4.
+The site loads Tag Manager on the live domain only after at least one choice is enabled. Keep `ga4_id` in `_data/sophie.yml` in sync with the GA4 stream in the container. This lets the site disable Analytics when a visitor opts into Ads alone. With Analytics alone, the shared Google tag can send a cookieless page view to Ads. No Discord conversion is requested without Ads consent.
 
-When the campaign ends, set `discord_conversion: ""` and publish. This stops the click events and restores the analytics-only prompt. Leave `gtm_id` in place to keep GA4 running.
+With Ads measurement enabled, each Discord link click sends the conversion from `discord_conversion` in `_data/sophie.yml`. The €1 value is a reporting weight. A click does not confirm that someone joined the server. Avoid adding another tag for the same action in GTM or importing the same click from GA4.
+
+When the campaign ends, set `discord_conversion: ""` and publish. This stops the click events and removes the Ads option. Leave `gtm_id` in place to keep GA4 running. Clear `gtm_id` to disable the banner and both integrations.
 
 ## Where things live
 
