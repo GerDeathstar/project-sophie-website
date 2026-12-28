@@ -131,10 +131,17 @@
     }
     show(!analytics && !ads && choice !== 'deny' && choice !== 'ads');
   }
-  function trackDiscord(event) {
-    if (!measureAds || event.defaultPrevented || typeof window.gtag !== 'function') return;
+  function trackLink(event) {
+    if (event.defaultPrevented || typeof window.gtag !== 'function') return;
     const link = event.target.closest('a[href]');
-    if (!link || !/^https?:$/.test(link.protocol) ||
+    if (!link || !/^https?:$/.test(link.protocol)) return;
+    if (link.dataset.kofi) {
+      if (measureAnalytics && analyticsId) {
+        window.gtag('event', 'kofi_click', {send_to: analyticsId, placement: link.dataset.kofi});
+      }
+      return;
+    }
+    if (!measureAds ||
         !/(^|\.)(discord\.gg|discord\.com|discordapp\.com)$/i.test(link.hostname)) return;
     const data = {send_to: conversion, value: 1.0, currency: 'EUR'};
     // Leave new tabs, middle clicks and modifier keys entirely to the browser.
@@ -154,10 +161,8 @@
     }
     window.gtag('event', 'conversion', data);
   }
-  if (conversion) {
-    document.addEventListener('click', event => { if (event.button === 0) trackDiscord(event); });
-    document.addEventListener('auxclick', event => { if (event.button === 1) trackDiscord(event); });
-  }
+  document.addEventListener('click', event => { if (event.button === 0) trackLink(event); });
+  document.addEventListener('auxclick', event => { if (event.button === 1) trackLink(event); });
   function choose(choice) {
     try { localStorage.setItem(key, choice); } catch { /* Current page only. */ }
     apply(choice);

@@ -354,7 +354,7 @@ li+li {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:28px}
+  gap:clamp(32px,5vw,84px)}
 
 #about h2 {
   margin-bottom:16px}
@@ -364,8 +364,40 @@ li+li {
 #about p {
   max-width:65ch;
   color:#e3e1e9}
-#about a {
-  flex:none}
+/* Voluntary support */
+#about .btn {width:fit-content;margin-top:22px}
+#support {
+  flex:0 0 43%;min-width:0;background:var(--paper);color:var(--ink);
+  padding:0 clamp(20px,2.2vw,34px) 26px;border:3px solid var(--ink);
+  box-shadow:6px 6px #ff827c;isolation:isolate
+}
+.tipHeading {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:relative;border-bottom:2px solid var(--ink);margin-bottom:18px
+}
+.tipHeading::before {
+  content:"";position:absolute;inset:0 0 0 auto;width:38%;z-index:-1;
+  background:radial-gradient(#cb473875 1.2px,transparent 1.4px) 0 0/5px 5px;
+  mask-image:linear-gradient(100deg,transparent,#000)
+}
+#support .tipHeading h2 {margin:0;padding:12px 0;font-size:clamp(30px,2.65vw,40px);line-height:1.04}
+#support h2::before {display:none}
+.tipHeading img {
+  flex:none;width:clamp(74px,8vw,104px);height:auto;margin:-16px 3px 8px 0;
+  border:3px solid var(--ink);border-radius:50%;background:#ff827c;transform:rotate(6deg);
+  box-shadow:2px 3px var(--ink),0 0 0 3px var(--paper)
+}
+#about #support p {color:inherit;font-size:16px;line-height:1.48}
+#support .btn {background:#ff827c;min-height:46px;padding:0 20px}
+#support .btn:hover {background:#ffa19b}
+.guideTip {margin:0 0 28px;font-size:16px}
+.guideTip a {display:inline-block;font-weight:700;text-decoration-color:var(--rust);text-decoration-thickness:2px}
+.guideTip .icon {vertical-align:-.12em}
+@media (max-width:900px) {
+  #about .wrap {align-items:stretch;flex-direction:column;gap:44px}
+  #support {flex:auto}
+  #about #support p {max-width:none}
+}
 
 footer .wrap {
   padding-block:27px;
@@ -491,9 +523,6 @@ h1 {
 h2 {
   gap:12px;
   margin-bottom:24px}
-#about .wrap {
-  align-items:flex-start;
-  flex-direction:column}
 .copy {
   padding:20px}
 
