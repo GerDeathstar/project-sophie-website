@@ -1,0 +1,86 @@
+{% assign container = site.data.sophie.gtm_id %}
+{% if container and container != '' %}
+<link rel="stylesheet" href="/assets/css/analytics.css?v={{ site.time | date: '%s' }}">
+<section id="analytics-choice" aria-labelledby="analytics-title" hidden>
+  <strong id="analytics-title">Allow analytics cookies?</strong>
+  <p>We use Google Analytics to see which pages and guides people use. You can change your choice in Analytics settings. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a></p>
+  <p id="analytics-reload" hidden>Declining will reload this page. Copy any unsaved text first.</p>
+  <div>
+    <button type="button" id="analytics-deny">Decline</button>
+    <button type="button" id="analytics-allow">Allow analytics</button>
+  </div>
+</section>
+<script>
+(() => {
+  // Exclude local previews, forks and staging hosts.
+  if (location.origin !== {{ site.url | jsonify }}) return;
+  const container = {{ container | jsonify }};
+  const key = 'sophie.analytics.v1';
+  const prompt = document.getElementById('analytics-choice');
+  const settings = document.getElementById('analytics-settings');
+  const decline = document.getElementById('analytics-deny');
+  let loaded = false;
+  function readChoice() {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function show(open) {
+    prompt.hidden = !open;
+    settings.setAttribute('aria-expanded', String(open));
+    document.getElementById('analytics-reload').hidden = !loaded;
+  }
+  function start() {
+    if (loaded) return;
+    loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied', ad_storage: 'denied',
+      ad_user_data: 'denied', ad_personalization: 'denied'
+    });
+    window.gtag('consent', 'update', {analytics_storage: 'granted'});
+    window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(container);
+    document.head.appendChild(tag);
+  }
+  function apply(choice) {
+    if (choice === 'allow') start();
+    else if (loaded || choice === 'deny') {
+      if (loaded) window.gtag('consent', 'update', {analytics_storage: 'denied'});
+      // Also clear any GA cookies rewritten by a tag during page unload.
+      for (const cookie of document.cookie.split(';')) {
+        const name = cookie.trim().split('=')[0];
+        if (!/^_ga(?:_\w+)?$/.test(name)) continue;
+        const expire = name + '=; Path=/; Max-Age=0';
+        document.cookie = expire;
+        document.cookie = expire + '; Domain=' + location.hostname.replace(/^www\./, '');
+      }
+      if (loaded) {
+        location.reload();
+        return;
+      }
+    }
+    show(choice !== 'allow' && choice !== 'deny');
+  }
+  function choose(choice) {
+    try { localStorage.setItem(key, choice); } catch { /* Current page only. */ }
+    apply(choice);
+  }
+  settings.hidden = false;
+  settings.addEventListener('click', () => {
+    show(prompt.hidden);
+    if (!prompt.hidden) decline.focus({preventScroll: true});
+  });
+  decline.addEventListener('click', () => choose('deny'));
+  document.getElementById('analytics-allow').addEventListener('click', () => choose('allow'));
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) apply(readChoice());
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) apply(readChoice());
+  });
+  apply(readChoice());
+})();
+</script>
+{% endif %}

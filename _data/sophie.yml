@@ -2,6 +2,8 @@
 # Keep Workshop IDs and versions in quotes. Leave preset empty ("") to point to Steam.
 discord: "https://discord.gg/MkfCEcx43b"
 community: "10,000+"
+# Clear this value to disable analytics on every page.
+gtm_id: "GTM-W62WSHVT"
 logo: "sophie_logo_transparent.webp"
 icon: "icon_dumb.png"
 hero: "Sophie_comic.webp"
