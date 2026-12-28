@@ -1,13 +1,24 @@
 {% assign container = site.data.sophie.gtm_id %}
+{% assign conversion = site.data.sophie.discord_conversion | default: '' %}
 {% if container and container != '' %}
 <link rel="stylesheet" href="/assets/css/analytics.css?v={{ site.time | date: '%s' }}">
 <section id="analytics-choice" aria-labelledby="analytics-title" hidden>
+  {% if conversion != '' %}
+  <strong id="analytics-title">Allow measurement cookies?</strong>
+  <p>I use Google Analytics to see which pages and guides people use. With your permission, Google Ads also uses cookies and click data to measure which ads lead to Discord clicks. You can change your choice in Analytics settings. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a></p>
+  {% else %}
   <strong id="analytics-title">Allow analytics cookies?</strong>
   <p>I use Google Analytics to see which pages and guides people use so I know what might need improvement. You can change your choice in Analytics settings. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a></p>
+  {% endif %}
   <p id="analytics-reload" hidden>Declining will reload this page. Copy any unsaved text first.</p>
   <div>
     <button type="button" id="analytics-deny">Decline</button>
+    {% if conversion != '' %}
+    <button type="button" id="analytics-allow">Analytics only</button>
+    <button type="button" id="analytics-both">Allow both</button>
+    {% else %}
     <button type="button" id="analytics-allow">Allow</button>
+    {% endif %}
   </div>
 </section>
 <script>
@@ -15,11 +26,14 @@
   // Exclude local previews, forks and staging hosts.
   if (location.origin !== {{ site.url | jsonify }}) return;
   const container = {{ container | jsonify }};
+  const conversion = {{ conversion | jsonify }};
+  // Existing 'allow' choices cover GA4 only. Only 'both' enables Ads.
   const key = 'sophie.analytics.v1';
   const prompt = document.getElementById('analytics-choice');
   const settings = document.getElementById('analytics-settings');
   const decline = document.getElementById('analytics-deny');
   let loaded = false;
+  let measureAds = false;
   function readChoice() {
     try { return localStorage.getItem(key); } catch { return null; }
   }
@@ -28,7 +42,7 @@
     settings.setAttribute('aria-expanded', String(open));
     document.getElementById('analytics-reload').hidden = !loaded;
   }
-  function start() {
+  function start(ads) {
     if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
@@ -37,31 +51,72 @@
       analytics_storage: 'denied', ad_storage: 'denied',
       ad_user_data: 'denied', ad_personalization: 'denied'
     });
-    window.gtag('consent', 'update', {analytics_storage: 'granted'});
+    window.gtag('set', 'ads_data_redaction', true);
+    updateConsent(true, ads);
     window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
     const tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(container);
     document.head.appendChild(tag);
   }
+  function updateConsent(analytics, ads) {
+    window.gtag('consent', 'update', {
+      analytics_storage: analytics ? 'granted' : 'denied',
+      ad_storage: ads ? 'granted' : 'denied',
+      ad_user_data: ads ? 'granted' : 'denied',
+      ad_personalization: 'denied'
+    });
+  }
   function apply(choice) {
-    if (choice === 'allow') start();
-    else if (loaded || choice === 'deny') {
-      if (loaded) window.gtag('consent', 'update', {analytics_storage: 'denied'});
-      // Also clear any GA cookies rewritten by a tag during page unload.
+    const analytics = choice === 'allow' || choice === 'both';
+    const ads = choice === 'both' && Boolean(conversion);
+    if (loaded && (!analytics || measureAds !== ads)) updateConsent(analytics, ads);
+    measureAds = ads;
+    if (analytics && !loaded) start(ads);
+    // Also remove cookies rewritten by a tag during page unload.
+    if (!ads) {
       for (const cookie of document.cookie.split(';')) {
         const name = cookie.trim().split('=')[0];
-        if (!/^_ga(?:_\w+)?$/.test(name)) continue;
+        const gaCookie = /^_ga(?:_\w+)?$/.test(name);
+        const adCookie = /^_gcl_\w+$/.test(name);
+        if (!adCookie && (analytics || !gaCookie)) continue;
         const expire = name + '=; Path=/; Max-Age=0';
         document.cookie = expire;
         document.cookie = expire + '; Domain=' + location.hostname.replace(/^www\./, '');
       }
-      if (loaded) {
-        location.reload();
-        return;
-      }
     }
-    show(choice !== 'allow' && choice !== 'deny');
+    if (!analytics && loaded) {
+      location.reload();
+      return;
+    }
+    show(!analytics && choice !== 'deny');
+  }
+  function trackDiscord(event) {
+    if (!measureAds || event.defaultPrevented || typeof window.gtag !== 'function') return;
+    const link = event.target.closest('a[href]');
+    if (!link || !/^https?:$/.test(link.protocol) ||
+        !/(^|\.)(discord\.gg|discord\.com|discordapp\.com)$/i.test(link.hostname)) return;
+    const data = {send_to: conversion, value: 1.0, currency: 'EUR'};
+    // Leave new tabs, middle clicks and modifier keys entirely to the browser.
+    if ((!link.target || link.target === '_self') && event.type === 'click' &&
+        !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      const url = link.href;
+      let done = false;
+      function follow() {
+        if (done) return;
+        done = true;
+        window.location.assign(url);
+      }
+      data.event_callback = follow;
+      // Preserve same-tab navigation even if a blocker stops Google's callback.
+      setTimeout(follow, 650);
+      event.preventDefault();
+    }
+    window.gtag('event', 'conversion', data);
+  }
+  if (conversion) {
+    document.addEventListener('click', event => { if (event.button === 0) trackDiscord(event); });
+    document.addEventListener('auxclick', event => { if (event.button === 1) trackDiscord(event); });
   }
   function choose(choice) {
     try { localStorage.setItem(key, choice); } catch { /* Current page only. */ }
@@ -74,6 +129,7 @@
   });
   decline.addEventListener('click', () => choose('deny'));
   document.getElementById('analytics-allow').addEventListener('click', () => choose('allow'));
+  document.getElementById('analytics-both')?.addEventListener('click', () => choose('both'));
   window.addEventListener('storage', event => {
     if (event.key === key || event.key === null) apply(readChoice());
   });
