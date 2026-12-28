@@ -4,6 +4,8 @@ discord: "https://discord.gg/MkfCEcx43b"
 community: "10,000+"
 # Clear this value to disable analytics on every page.
 gtm_id: "GTM-W62WSHVT"
+# Measurement ID used to disable Analytics when only Ads is selected.
+ga4_id: "G-K2DGSQ8VF4"
 # Set to "" to stop Discord conversion tracking while keeping GA4.
 discord_conversion: "AW-18661975769/T7IRCJa15tYdENnN3MJF"
 logo: "sophie_logo_transparent.webp"
