@@ -1,6 +1,8 @@
 # Edit this file to update the homepage, game pages and setup links together.
 # Keep Workshop IDs and versions in quotes. Leave preset empty ("") to point to Steam.
 discord: "https://discord.gg/MkfCEcx43b"
+# Set to "" to hide the Ko-fi panel and both guide links.
+kofi: "https://ko-fi.com/deathstar"
 community: "10,000+"
 # Clear this value to disable analytics on every page.
 gtm_id: "GTM-W62WSHVT"

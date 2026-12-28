@@ -20,6 +20,12 @@ Open **_data/sophie.yml** on GitHub, click the pencil, edit the relevant values 
 - **community**, **discord**, **logo**, **icon** and **hero** are shared. Artwork filenames are case-sensitive and live under assets/art/.
 - Steam and Google Drive are external links. The site does not read them at runtime. Confirm that downloads are available to signed-out players when changing links.
 
+## Voluntary tips
+
+Change `kofi` in `_data/sophie.yml` to update the homepage and both installation guides. Set it to `""` to hide all three links. The copy lives in `_includes/support.html` and the emote in `assets/art/sophie-heart.webp`. Ko-fi opens in a new tab. No widget is loaded.
+
+With Analytics consent, GA4 receives `kofi_click` with the `placement` parameter set to `about`, `zomboid` or `rimworld`. This measures outbound clicks only. It is separate from the Discord conversion in Google Ads.
+
 ## Cookie settings and Discord conversions
 
 The shared banner lives in `_includes/analytics.html`, with styling in `assets/css/analytics.css` and the portrait in `assets/art/sophie-cookie.webp`. Open **Cookie settings** in the footer or the Atlas layers panel to review or withdraw consent. Changes under **Customise** take effect after **Save choices**. Saved Analytics-only choices stay Analytics-only.
